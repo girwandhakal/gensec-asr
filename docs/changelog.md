@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-11
+
+- Run publication figures through `scripts/generate_figures.py` with one
+  source module per figure. Stage 7 and standalone regeneration share the same
+  runner, and Figure 2 can be reproduced from its recorded manuscript counts.
+
+## 2026-11-27
+
+- Generate a reference-import Sankey in the publication-figure stage using counts
+  from the current run's reference import audit.
+
 ## 2026-11-02
 
 - **Select the first distinct Whisper alternatives in decoder output order.**
