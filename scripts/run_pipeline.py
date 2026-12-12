@@ -105,7 +105,7 @@ def main() -> None:
 
         evaluate.main(config)
 
-    with stage(6, "CHILD-LEVEL MIXED-MODEL ANALYSIS"):
+    with stage(6, "CHILD-LEVEL STATISTICAL ANALYSIS"):
         run_analysis.main(config)
 
     with stage(7, "GENERATE PUBLICATION FIGURES"):

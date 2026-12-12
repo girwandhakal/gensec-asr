@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-12
+
+- Resample paired children for pooled WER uncertainty and pass validated
+  unfiltered error counts from Stage 5 to Stage 6. Compare child gains within
+  shared corpora with HC3 regression, Welch contrasts and sensitivity checks
+  to distinguish group differences from differences in corpus composition.
+
 ## 2026-12-11
 
 - Run publication figures through `scripts/generate_figures.py` with one
