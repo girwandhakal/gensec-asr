@@ -245,8 +245,10 @@ Run `python scripts/evaluate.py` once against the saved predictions, candidate
 pool and metadata, then `python scripts/run_analysis.py`. Standalone runs write
 to the configured results directory without archiving it. Keep a separate copy
 of older results. Existing `anova_*` files describe the historical mixed model.
-The legacy script names now invoke Stage 6. Read the new `statistical_*`
-files for current inference. The optional `update_results_document` setting
+Use `python scripts/run_analysis.py` in place of the retired `per_child_wer.py`
+and `run_anova.py` commands. Read the new `statistical_*` files for current
+inference. Run `python scripts/analyze_errors.py` for a separate word-level
+error diagnostic. The optional `update_results_document` setting
 writes the statistical summary to RESULTS.md only when enabled.
 
 Stage 5 scores all test children and writes `analysis/child_error_totals.csv`.

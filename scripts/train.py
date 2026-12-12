@@ -51,12 +51,9 @@ def normalize_hypothesis(text: str) -> str:
     return collapse_whitespace(str(text or "").lower())
 
 
-def format_hypotheses(hypotheses: list[str]) -> str:
-    return "\n".join(f"{i}. {text}" for i, text in enumerate(hypotheses, start=1))
-
-
 def hypotheses_block(hypotheses: list[str]) -> str:
-    return f"Hypotheses:\n{format_hypotheses(hypotheses)}"
+    numbered = "\n".join(f"{i}. {text}" for i, text in enumerate(hypotheses, start=1))
+    return f"Hypotheses:\n{numbered}"
 
 
 def build_nbest_prompt(hypotheses: list[str]) -> str:
@@ -401,8 +398,8 @@ def run_inference(model, tokenizer, train_frame, test_frame, mode, config) -> No
             )
         predictions = tokenizer.batch_decode(generated, skip_special_tokens=True)
 
-        for example, (prompt, demos, hyps, tokens), prediction in zip(
-            batch, built, predictions
+        for example, (_, demos, hyps, tokens), prediction in zip(
+            batch, built, predictions, strict=True
         ):
             cleaned_pred = collapse_whitespace(prediction)
 

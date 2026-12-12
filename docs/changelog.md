@@ -2,6 +2,10 @@
 
 ## 2026-12-12
 
+- Retire the duplicate Stage 6 launchers in favor of `scripts/run_analysis.py`.
+  Rank the worst utterances only when rendering the WER report and remove the
+  unused audio extension setting and optional filler-normalization switch.
+
 - Resample paired children for pooled WER uncertainty and pass validated
   unfiltered error counts from Stage 5 to Stage 6. Compare child gains within
   shared corpora with HC3 regression, Welch contrasts and sensitivity checks

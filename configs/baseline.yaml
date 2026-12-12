@@ -11,7 +11,6 @@ reference_report_filename: media_download_report.csv
 
 # Whisper n-best generation
 asr_model_id: rishabhjain16/whisper_medium_to_myst55h
-audio_extension: .mp3
 sample_rate: 16000
 max_clip_seconds: 30  # Whisper window
 min_clip_seconds: 0.5  # Exclude implausibly short aligned speech

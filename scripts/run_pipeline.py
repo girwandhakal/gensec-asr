@@ -1,13 +1,4 @@
-"""
-What this file is for:
-The single entry point. Runs all seven stages in order, so nothing has to be
-run by hand.
-
-High-level role in the pipeline:
-Archives the previous evaluation, then walks the stages from the audio on
-disk to the WER report. Every stage skips itself when its output already
-exists, which is what lets a job that hit the walltime just be resubmitted.
-"""
+"""Run all seven stages, reusing compatible decoding and training artifacts."""
 
 from __future__ import annotations
 
@@ -22,8 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_gensec_dataset
 import build_reference_map
 import evaluate
-import generate_nbest
 import generate_figures
+import generate_nbest
 import run_analysis
 import train
 from config import load_config

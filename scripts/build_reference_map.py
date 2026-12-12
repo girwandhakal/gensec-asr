@@ -1,5 +1,6 @@
 """Import finalized ground truth from the upstream media report without cleaning it."""
 from __future__ import annotations
+
 import csv
 import json
 import os

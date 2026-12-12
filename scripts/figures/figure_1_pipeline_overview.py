@@ -26,8 +26,10 @@ def render(config: dict) -> None:
         if y:
             axes.annotate(
                 "", xy=(0.5, y - 0.71), xytext=(0.5, y - 0.29),
-                arrowprops=dict(arrowstyle="-|>", color="black", lw=1.1,
-                                shrinkA=0, shrinkB=0, mutation_scale=10),
+                arrowprops={
+                    "arrowstyle": "-|>", "color": "black", "lw": 1.1,
+                    "shrinkA": 0, "shrinkB": 0, "mutation_scale": 10,
+                },
             )
     output = config["figure_dir"] / "figure_1_pipeline_overview.png"
     output.parent.mkdir(parents=True, exist_ok=True)
