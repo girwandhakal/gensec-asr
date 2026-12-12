@@ -88,7 +88,7 @@ flowchart TD
 | 4 | `train.py` | `data/splits/*.csv`, `data/predictions/test_predictions_<mode>.csv` |
 | 5 | `evaluate.py` | `evaluation_results/wer_report.txt`, `metrics.json` |
 | 6 | `run_analysis.py` | `evaluation_results/analysis/per_child_wer.csv`, `anova_report.txt`, `anova_metrics.json` |
-| 7 | `generate_figures.py` | WER, error-type, corpus, and unique-Whisper-hypothesis figures in `figure/` |
+| 7 | `scripts/generate_figures.py` | Publication figures and raw-sample coverage reports in `figure/` |
 
 The seven stages write the current WER report, metrics, child-level analysis,
 configuration, and figures to the paths shown above.
@@ -217,10 +217,10 @@ asr_limit: 200
 | `evaluation_results/wer_report.txt` | WER table for 1-best vs corrected, plus the worst utterances |
 | `evaluation_results/metrics.json` | The same numbers, machine-readable |
 | `evaluation_results/analysis/` | Per-child WER and group-by-model mixed-model results |
-| `figure/wer_by_reference_length.png` | Grayscale reference-length WER figure, exported as a 600-dpi PNG |
-| `figure/word_errors_by_type.png` | Stacked substitution, deletion, and insertion counts, exported as a 600-dpi PNG |
-| `figure/wer_change_by_corpus.png` | Pooled WER reductions by corpus with test child and utterance counts, as a 600-dpi PNG |
-| `figure/unique_hypotheses_histogram.png` | Utterances by number of distinct transcripts among the ten raw Whisper samples |
+| `figure/figure_4_wer_by_reference_length.png` | Grayscale reference-length WER figure, exported as a 600-dpi PNG |
+| `figure/figure_5_word_errors_by_type.png` | Stacked substitution, deletion, and insertion counts, exported as a 600-dpi PNG |
+| `figure/figure_6_wer_change_by_corpus.png` | Pooled WER reductions by corpus with test child and utterance counts, as a 600-dpi PNG |
+| `figure/figure_7_unique_hypotheses_histogram.png` | Utterances by number of distinct transcripts among the ten raw Whisper samples |
 | `figure/unique_hypotheses_counts.json` | The exact histogram counts and number of included utterances |
 | `evaluation_results/config_used.yaml` | The settings that produced them |
 | `evaluation_history/<timestamp>/` | The previous run, archived automatically |
@@ -303,9 +303,19 @@ corpus-matched sensitivity analysis limited to ENNI, EllisWeismer, and Rescorla.
 
 ## Publication figures
 
-The final stage reads `evaluation_results/metrics.json` and saves three PNGs in
-`figure/`: `wer_by_reference_length.png`, `word_errors_by_type.png`, and
-`wer_change_by_corpus.png`. It also saves `unique_hypotheses_histogram.png`
+Stage 7 and the standalone command `python scripts/generate_figures.py` use the
+same runner. Each figure has a source module in `scripts/figures/`. The runner
+writes to the configured `figure_dir` and can use saved outputs without running
+training or inference.
+
+Figures 1 and 3 render the pipeline and Whisper decoding diagrams. Figure 2
+reproduces the upstream dataset selection counts from the existing manuscript
+figure. The current upstream stage summary does not contain every historical
+filter count, so the Figure 2 module records those counts as a snapshot.
+
+The runner reads `evaluation_results/metrics.json` once and saves three PNGs in
+`figure/`: `figure_4_wer_by_reference_length.png`, `figure_5_word_errors_by_type.png`, and
+`figure_6_wer_change_by_corpus.png`. It also saves `figure_7_unique_hypotheses_histogram.png`
 when every decoded clip has a complete raw Whisper sample pool.
 The histogram counts distinct normalized transcripts among the ten raw sampled
 Whisper outputs for every decoded utterance. It excludes the separate greedy
@@ -319,7 +329,7 @@ pooled WERs once for both the text report and the figure, so the plotted values
 and sample sizes stay aligned. Rerun evaluation first when using older metrics
 that lack this breakdown.
 
-All PNGs use serif type and grayscale styling. The stacked error chart labels
+Evaluation plots use serif type and grayscale styling. The stacked error chart labels
 substitutions, deletions, and insertions within each bar and prints the total
 word errors at its end. Counts and reference denominators are validated before
 plotting. Figure numbers, titles, and notes
@@ -332,3 +342,11 @@ without the five-utterance floor used by the child-level statistical analysis.
 Positive bars indicate lower WER after correction; negative bars indicate higher
 WER. Labels show unique test children and test utterances. These are descriptive
 corpus comparisons, not tests of differences between corpora.
+
+### Reference import Sankey
+
+Figure 8 writes `figure_8_reference_import_flow.png` from
+`data/reference_import_counts.json`, written by the reference import stage.
+The figure starts at the upstream media report and ends at the audio/reference
+pairs accepted by this pipeline. The runner reports a skip when older saved
+outputs lack the audit.

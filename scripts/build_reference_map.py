@@ -79,6 +79,10 @@ def build_reference_map(config: dict) -> tuple[dict[str, str], dict[str, dict]]:
         ], indent=2), encoding="utf-8")
         (config["data_dir"] / "reference_alignment_drops.json").write_text(
             json.dumps(alignment_drops, indent=2), encoding="utf-8")
+        (config["data_dir"] / "reference_import_counts.json").write_text(
+            json.dumps({"retained": len(references), "excluded": dict(exclusions)}, indent=2),
+            encoding="utf-8",
+        )
         print(f"Wrote {audit_path}")
     return references, metadata
 

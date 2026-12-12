@@ -1,0 +1,61 @@
+"""Draw the retained and removed counts in a sequential selection flow."""
+
+from collections.abc import Sequence
+from pathlib import Path
+
+
+def save_selection_flow(
+    input_label: str,
+    initial: int,
+    steps: Sequence[tuple[str, str, int]],
+    output: Path,
+) -> None:
+    if initial <= 0 or any(removed < 0 for _, _, removed in steps):
+        raise ValueError("Selection flow requires a positive input count and nonnegative removals")
+    if sum(removed for _, _, removed in steps) > initial:
+        raise ValueError("Selection flow removes more rows than it starts with")
+
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from matplotlib.patches import Patch
+
+    retained_color, removed_color, ink = "#376878", "#c38a60", "#20323a"
+    figure, axes = plt.subplots(figsize=(10, 3.5), layout="constrained")
+    axes.set(xlim=(-0.58, len(steps) + .58), ylim=(-2.0, 0.64))
+    axes.set_axis_off()
+    axes.text(0, .38, input_label, ha="center", va="bottom")
+    axes.text(0, .09, f"{initial:,}", ha="center", weight="bold", color=ink)
+    entering = initial
+
+    for index, (stage, reason, removed) in enumerate(steps):
+        retained = entering - removed
+        kept_height = retained / initial
+        drop_height = removed / initial
+        axes.fill_between([index, index + 1], -kept_height, 0, color=retained_color, linewidth=0)
+        axes.vlines(index, -entering / initial, 0, color=ink, lw=1.3, zorder=3)
+        axes.text(index + 1, .38, stage, ha="center", va="bottom")
+        axes.text(index + 1, .09, f"{retained:,}", ha="center", weight="bold", color=ink)
+        if removed:
+            t = np.linspace(0, 1, 100)
+            x = index + .78 * t
+            top = -kept_height + (-1.32 + drop_height + kept_height) * (3 * t**2 - 2 * t**3)
+            axes.fill_between(x, top - drop_height, top, color=removed_color, linewidth=0)
+            if drop_height < .003:
+                axes.plot(x, top - drop_height / 2, color=ink, lw=.8, linestyle=":")
+            label = f"{reason}\n{removed:,} ({removed / entering:.2%})"
+        else:
+            label = "No removals"
+        axes.text(index + .72, -1.40, label, ha="center", va="top", fontsize=9, color=ink)
+        entering = retained
+
+    axes.vlines(len(steps), -entering / initial, 0, color=ink, lw=1.3)
+    axes.legend(
+        handles=[Patch(color=retained_color, label="Retained"),
+                 Patch(color=removed_color, label="Removed")],
+        loc="lower left", ncols=2, frameon=False,
+    )
+    output.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        figure.savefig(output, dpi=300)
+    finally:
+        plt.close(figure)
