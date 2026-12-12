@@ -1,45 +1,28 @@
-"""Check corpus matching without fitting a costly mixed model."""
+"""Regression coverage for dynamic corpus overlap."""
 
-import ast
-from pathlib import Path
 import unittest
+from unittest.mock import patch
 
-import numpy as np
-import pandas as pd
+from test_group_comparison import fixture
 
-ROOT = Path(__file__).resolve().parents[1]
-TREE = ast.parse((ROOT / "scripts/run_anova.py").read_text(encoding="utf-8"))
-FUNCTIONS = [node for node in TREE.body if isinstance(node, ast.FunctionDef)
-             and node.name in {"to_long", "cell_means", "corpus_matched_analysis"}]
-NS = {"pd": pd, "np": np, "SHARED_CORPORA": ("ENNI", "EllisWeismer", "Rescorla"),
-      "SEED": 42, "PERMUTATIONS": 500,
-      "mixed_model": lambda frame, adjust_corpus: {"terms": {}, "summary": "fixture"}}
-exec(compile(ast.Module(body=FUNCTIONS, type_ignores=[]), "anova", "exec"), NS)
+from scripts.statistical_analysis import sensitivity
+from scripts.statistical_analysis.group_comparison import adjusted_group_comparison
 
 
 class CorpusMatchedTests(unittest.TestCase):
-    def test_unshared_corpus_is_excluded_and_labels_stay_within_corpus(self):
-        rows = []
-        for corpus in (*NS["SHARED_CORPORA"], "Other"):
-            groups = ("LT", "TD") if corpus != "Other" else ("TD",)
-            for group in groups:
-                for index in range(4):
-                    improvement = 0.2 if group == "LT" else 0.0
-                    rows.append(dict(child_id=f"{corpus}-{group}-{index}", group=group,
-                                     corpus=corpus, n_utterances=10, ref_words=40,
-                                     whisper_wer=0.5, gensec_wer=0.5-improvement,
-                                     improvement=improvement))
-        result = NS["corpus_matched_analysis"](pd.DataFrame(rows))
-        self.assertEqual(result["status"], "ok")
-        self.assertEqual(result["children"], 24)
-        self.assertEqual(set(result["composition"]), set(NS["SHARED_CORPORA"]))
-        self.assertAlmostEqual(result["within_corpus_permutation"]["difference"], -0.2)
-        self.assertLess(result["within_corpus_permutation"]["p"], 0.05)
-        missing = pd.DataFrame(rows)
-        missing = missing[missing["corpus"] != "Rescorla"]
-        self.assertEqual(NS["corpus_matched_analysis"](missing)["status"],
-                         "insufficient_children_in_shared_corpora")
+    def test_single_group_corpus_does_not_block_permutation(self):
+        frame = fixture(0.02)
+        frame.loc[frame.index[-2:], "corpus"] = "TD-only"
+        fit = adjusted_group_comparison(frame, 0.05)
+        self.assertEqual(set(fit["weights"]), {"X", "Y"})
+        original = sensitivity.fit_hc3
 
+        def check(y, x):
+            self.assertEqual(len(x), 14)
+            for flag, n in [(0, 6), (1, 2)]:
+                self.assertEqual(x[x[:, 2] == flag, 1].sum(), n)
+            return original(y, x)
 
-if __name__ == "__main__":
-    unittest.main()
+        with patch.object(sensitivity, "fit_hc3", side_effect=check) as fitted:
+            sensitivity.stratified_permutation(frame, fit, 30, 42)
+        self.assertEqual(fitted.call_count, 30)

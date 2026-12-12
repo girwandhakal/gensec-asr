@@ -61,8 +61,13 @@ inference_modes: [zero_shot]  # Options: zero_shot, one_shot, few_shot
 few_shot_examples: 5
 icl_demo_hypotheses: 3  # Hypotheses per demonstration
 
-# LT/TD confidence-interval resamples
-bootstrap_iterations: 1000
+analysis:
+  alpha: 0.05
+  min_utterances: 5
+  sensitivity_thresholds: [1, 5, 10]
+  bootstrap_iterations: 10000
+  permutation_iterations: 20000
+  reference_group: TD
 
 data_dir: data
 work_dir: work_directory

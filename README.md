@@ -75,7 +75,7 @@ flowchart TD
     C --> D
     D --> E[4. train.py<br/>fine-tune FLAN-T5, then infer]
     E --> F[5. evaluate.py<br/>WER: 1-best vs corrected]
-    F --> G[6. run_analysis.py<br/>per-child WER and mixed model]
+    F --> G[6. run_analysis.py<br/>paired gains and corpus-adjusted comparison]
     G --> H[7. generate_figures.py<br/>publication figures]
     H --> I[figure/*.png]
 ```
@@ -87,7 +87,7 @@ flowchart TD
 | 3 | `build_gensec_dataset.py` | `data/processed_gensec.json`, `data/dropped_gensec.json` |
 | 4 | `train.py` | `data/splits/*.csv`, `data/predictions/test_predictions_<mode>.csv` |
 | 5 | `evaluate.py` | `evaluation_results/wer_report.txt`, `metrics.json` |
-| 6 | `run_analysis.py` | `evaluation_results/analysis/per_child_wer.csv`, `anova_report.txt`, `anova_metrics.json` |
+| 6 | `run_analysis.py` | `evaluation_results/analysis/per_child_wer.csv`, `statistical_report.txt`, `statistical_metrics.json` |
 | 7 | `scripts/generate_figures.py` | Publication figures and raw-sample coverage reports in `figure/` |
 
 The seven stages write the current WER report, metrics, child-level analysis,
@@ -216,7 +216,7 @@ asr_limit: 200
 |---|---|
 | `evaluation_results/wer_report.txt` | WER table for 1-best vs corrected, plus the worst utterances |
 | `evaluation_results/metrics.json` | The same numbers, machine-readable |
-| `evaluation_results/analysis/` | Per-child WER and group-by-model mixed-model results |
+| `evaluation_results/analysis/` | Unfiltered counts, per-child WER, paired tests and corpus-adjusted results |
 | `figure/figure_4_wer_by_reference_length.png` | Grayscale reference-length WER figure, exported as a 600-dpi PNG |
 | `figure/figure_5_word_errors_by_type.png` | Stacked substitution, deletion, and insertion counts, exported as a 600-dpi PNG |
 | `figure/figure_6_wer_change_by_corpus.png` | Pooled WER reductions by corpus with test child and utterance counts, as a 600-dpi PNG |
@@ -238,6 +238,46 @@ python scripts/evaluate.py
 python scripts/run_analysis.py
 python scripts/generate_figures.py
 ```
+
+## Replaying the statistical analysis
+
+Run `python scripts/evaluate.py` once against the saved predictions, candidate
+pool and metadata, then `python scripts/run_analysis.py`. Standalone runs write
+to the configured results directory without archiving it. Keep a separate copy
+of older results. Existing `anova_*` files describe the historical mixed model.
+The legacy script names now invoke Stage 6. Read the new `statistical_*`
+files for current inference. The optional `update_results_document` setting
+writes the statistical summary to RESULTS.md only when enabled.
+
+Stage 5 scores all test children and writes `analysis/child_error_totals.csv`.
+Its paired bootstrap samples whole children with replacement and pools their
+error and word counts. The default 10,000 draws give percentile intervals for
+each system's WER and absolute and relative improvements, overall and within
+each group. The TD minus LT relative-reduction gap is descriptive. The old
+utterance-level p-value and significance verdict have been retired.
+
+Stage 6 gives each eligible child equal weight. Gain is Whisper WER minus
+GenSEC WER. The paired tests report marginal t intervals and Cohen's dz.
+Holm adjustment covers the LT and TD tests together. For differential benefit,
+Stage 6 reports **LT minus TD absolute gain** in percentage points. The primary
+model regresses gain on group and corpus indicators with HC3 standard errors
+and residual t degrees of freedom. Only corpora containing both groups inform
+the estimate. Interpret it as an observational comparison within those corpora.
+
+The full-sample Welch contrast, per-corpus Welch tests (a separate Holm family),
+equal-corpus weighting, within-corpus studentized permutation and eligibility
+checks show how the result depends on the sample and assumptions. See
+`population_summary.csv`, `group_summary.csv`, `corpus_comparisons.csv` and
+`threshold_sensitivity.csv` under `evaluation_results/analysis/`. CSV and JSON
+rates are fractions. Unavailable inference is accompanied by a reason.
+
+The `analysis` section in `configs/baseline.yaml` controls alpha (0.05), the
+five-utterance minimum, thresholds (1, 5, 10), TD reference and resampling
+counts (20,000 permutations). The project seed controls independent streams.
+Changing thresholds or permutation count only requires Stage 6. Rerun Stage 5
+after changes to scoring inputs, scorer, bootstrap count, seed or alpha.
+Stage 6 checks the input and totals fingerprints. Analysis settings do not
+change the training or inference cache signatures.
 
 ## How the test set is held out
 
@@ -298,8 +338,8 @@ and prediction caches. Existing published counts/results describe the earlier
 pipeline; regenerate downstream datasets and results before reporting new ones.
 Audio files and existing decoding of eligible clips can be reused.
 `RESULTS.md` identifies the previous run as historical until a complete new
-pipeline run produces current metrics and replaces it. Stage 6 also reports a
-corpus-matched sensitivity analysis limited to ENNI, EllisWeismer, and Rescorla.
+pipeline run produces current metrics and replaces it. Stage 6 determines
+shared corpora from eligible test children at each threshold.
 
 ## Publication figures
 

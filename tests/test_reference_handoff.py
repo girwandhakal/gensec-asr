@@ -170,13 +170,9 @@ class HandoffTests(unittest.TestCase):
         fake_path = types.SimpleNamespace(read_text=lambda **kwargs: json.dumps(frame.rows))
         result = namespace["load_examples"]({"processed_path": fake_path, "min_hypotheses": 1})
         self.assertEqual(result.rows[0]["output"], "Mummy  snowman")
-        tree = ast.parse((ROOT / "scripts/evaluate.py").read_text())
-        functions = [node for node in tree.body if isinstance(node, ast.FunctionDef)
-                     and node.name in {"align", "count_errors", "score"}]
-        namespace = {"normalize_prediction_for_scoring": text.normalize_prediction_for_scoring, "WORST_EXAMPLES": 10}
-        exec(compile(ast.Module(body=functions, type_ignores=[]), "evaluation", "exec"), namespace)
-        self.assertEqual(namespace["score"]([("one", "Mummy snowman", "mummy snowman")])["substitutions"], 1)
-        self.assertEqual(namespace["score"]([("one", "mummy snowman", "MUMMY snowman!")])["wer"], 0)
+        from scripts.evaluate import score
+        self.assertEqual(score([("one", "Mummy snowman", "mummy snowman")])["substitutions"], 1)
+        self.assertEqual(score([("one", "mummy snowman", "MUMMY snowman!")])["wer"], 0)
 
 
 if __name__ == "__main__":

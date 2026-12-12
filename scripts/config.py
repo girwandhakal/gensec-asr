@@ -14,10 +14,45 @@ import yaml
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
+def analysis_settings(config: dict) -> dict:
+    settings = dict(config.get("analysis", {}))
+    if "bootstrap_iterations" in config:
+        legacy = config.pop("bootstrap_iterations")
+        if settings.setdefault("bootstrap_iterations", legacy) != legacy:
+            raise ValueError("Conflicting bootstrap_iterations settings")
+    required = {
+        "alpha",
+        "min_utterances",
+        "bootstrap_iterations",
+        "permutation_iterations",
+        "sensitivity_thresholds",
+        "reference_group",
+    }
+    if not required.issubset(settings):
+        baseline = PROJECT_ROOT / "configs" / "baseline.yaml"
+        defaults = yaml.safe_load(baseline.read_text(encoding="utf-8"))["analysis"]
+        settings = {**defaults, **settings}
+    thresholds = settings["sensitivity_thresholds"]
+    for n in [
+        settings["min_utterances"],
+        settings["bootstrap_iterations"],
+        settings["permutation_iterations"],
+        *thresholds,
+    ]:
+        if type(n) is not int or n < 1:
+            raise ValueError("Analysis counts and thresholds must be positive integers")
+    if len(set(thresholds)) != len(thresholds) or settings["min_utterances"] not in thresholds:
+        raise ValueError("Use unique sensitivity thresholds including min_utterances")
+    if not 0 < settings["alpha"] < 1 or settings["reference_group"] != "TD":
+        raise ValueError("Expected 0 < alpha < 1 and TD reference")
+    return settings
+
+
 def load_config(path: Path | None = None) -> dict:
     path = path or PROJECT_ROOT / "configs" / "baseline.yaml"
     config = yaml.safe_load(path.read_text(encoding="utf-8"))
     config["config_path"] = path
+    config["analysis"] = analysis_settings(config)
 
     for key in ("data_dir", "work_dir", "results_dir"):
         config[key] = PROJECT_ROOT / config[key]

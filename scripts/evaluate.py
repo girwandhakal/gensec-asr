@@ -11,14 +11,16 @@ on the identical set of utterances, or the comparison means nothing.
 from __future__ import annotations
 
 import json
-import random
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from config import clip_seconds, load_config, predictions_path
-from text import normalize_prediction_for_scoring
 from reference_io import read_prediction_rows
+from statistical_analysis import child_metrics
+from statistical_analysis.bootstrap import bootstrap_pooled_wer, format_pooled
+from text import normalize_prediction_for_scoring
 
 WORST_EXAMPLES = 10
 
@@ -133,90 +135,50 @@ def score_compositional_oracle(triples: list[tuple[str, str, list[str]]]) -> dic
     }
 
 
-def score(pairs: list[tuple[str, str, str]]) -> dict:
-    """pairs is (utterance_id, reference, hypothesis)."""
-    totals = {"substitutions": 0, "deletions": 0, "insertions": 0, "reference_words": 0}
-    exact = 0
+class Scored(NamedTuple):
+    uid: str
+    truth: str
+    hypothesis: str
+    words: int
+    errors: tuple[int, int, int]
+    exact: bool
+
+
+def score_row(row):
+    uid, truth, prediction = row
+    reference = truth.split()
+    hypothesis = normalize_prediction_for_scoring(prediction).split()
+    return Scored(
+        uid,
+        truth,
+        " ".join(hypothesis),
+        len(reference),
+        count_errors(reference, hypothesis),
+        reference == hypothesis,
+    )
+
+
+def score(pairs):
+    totals = dict.fromkeys(child_metrics.ERRORS, 0)
+    words = exact = 0
     worst = []
-
-    for utterance_id, reference_text, hypothesis_text in pairs:
-        reference = reference_text.split()
-        hypothesis = normalize_prediction_for_scoring(hypothesis_text).split()
-
-        substitutions, deletions, insertions = count_errors(reference, hypothesis)
-        totals["substitutions"] += substitutions
-        totals["deletions"] += deletions
-        totals["insertions"] += insertions
-        totals["reference_words"] += len(reference)
-        exact += reference == hypothesis
-
-        if reference:
-            errors = substitutions + deletions + insertions
-            worst.append((errors / len(reference), utterance_id,
-                          " ".join(reference), " ".join(hypothesis)))
-
-    errors = totals["substitutions"] + totals["deletions"] + totals["insertions"]
-    return {
+    for pair in pairs:
+        item = pair if isinstance(pair, Scored) else score_row(pair)
+        for key, count in zip(child_metrics.ERRORS, item.errors):
+            totals[key] += count
+        words += item.words
+        exact += item.exact
+        if item.words:
+            worst.append((sum(item.errors) / item.words, item.uid, item.truth, item.hypothesis))
+    errors = sum(totals.values())
+    return dict(
+        utterances=len(pairs),
+        reference_words=words,
         **totals,
-        "utterances": len(pairs),
-        "total_errors": errors,
-        "wer": errors / totals["reference_words"] if totals["reference_words"] else 0.0,
-        "exact_match_rate": exact / len(pairs) if pairs else 0.0,
-        "worst": sorted(worst, key=lambda item: -item[0])[:WORST_EXAMPLES],
-    }
-
-
-def utterance_errors(pairs: list[tuple[str, str, str]]) -> list[int]:
-    """Total errors per utterance, in the order given."""
-    return [
-        sum(count_errors(
-            reference.split(),
-            normalize_prediction_for_scoring(hypothesis).split(),
-        ))
-        for _, reference, hypothesis in pairs
-    ]
-
-
-def bootstrap_reductions(baseline: list[int], system: list[int], iterations: int, rng) -> list[float]:
-    """Relative WER reductions over resampled utterance sets.
-
-    Resampling utterances rather than words is what makes this paired: both
-    systems are scored on the same draw every time, so the shared difficulty of
-    an utterance cancels. Reference words are identical across systems, so the
-    ratio of error counts is the relative reduction directly.
-
-    Returned in draw order, NOT sorted. Two of these get differenced elementwise
-    to compare groups, and that is only a resample-by-resample difference while
-    the order is preserved - differencing two sorted lists compares quantile
-    against quantile, which collapses the spread and reports a false certainty.
-    """
-    size = len(baseline)
-    if size < 2:
-        return []
-
-    indices = range(size)
-    reductions = []
-    for _ in range(iterations):
-        draw = rng.choices(indices, k=size)
-        baseline_errors = sum(baseline[i] for i in draw)
-        system_errors = sum(system[i] for i in draw)
-        # Keep one entry per iteration either way, so elementwise differencing
-        # between two groups stays aligned.
-        reductions.append(
-            (baseline_errors - system_errors) / baseline_errors if baseline_errors else 0.0
-        )
-
-    return reductions
-
-
-def interval(values: list[float]) -> tuple[float, float]:
-    """95% percentile interval. Sorts internally; callers keep draw order."""
-    if not values:
-        return (0.0, 0.0)
-    ordered = sorted(values)
-    return (
-        ordered[int(.025 * len(ordered))],
-        ordered[min(int(.975 * len(ordered)), len(ordered) - 1)],
+        total_errors=errors,
+        wer=errors / words if words else 0.0,
+        exact_match_rate=exact / len(pairs) if pairs else 0.0,
+        worst=sorted(worst, key=lambda item: -item[0])[:WORST_EXAMPLES],
     )
 
 
@@ -228,20 +190,18 @@ def candidates(nbest: dict, utterance_id: str) -> list[str]:
     return list(dict.fromkeys(text for text in texts if text))
 
 
-def collect_systems(config: dict) -> dict[str, list[tuple[str, str, str]]]:
+def collect_systems(config: dict, nbest: dict) -> dict[str, list[tuple[str, str, str]]]:
     """Build (id, truth, prediction) triples for each system, on the same utterances."""
     mode = config["inference_modes"][0]
     rows = read_prediction_rows(predictions_path(config, mode))
-    nbest = json.loads(config["nbest_path"].read_text(encoding="utf-8"))
+    for row in rows:
+        uid = row["id"]
+        if not isinstance(nbest.get(uid, {}).get("1best_text"), str) or row["prediction"] is None:
+            raise ValueError(f"Missing paired prediction for {uid}")
 
     systems = {
-        "whisper_1best": [
-            (row["id"], row["truth"], nbest.get(row["id"], {}).get("1best_text", ""))
-            for row in rows
-        ],
-        f"gensec_{mode}": [
-            (row["id"], row["truth"], row["prediction"]) for row in rows
-        ],
+        "whisper_1best": [(row["id"], row["truth"], nbest[row["id"]]["1best_text"]) for row in rows],
+        f"gensec_{mode}": [(row["id"], row["truth"], row["prediction"]) for row in rows],
     }
 
     # The ceiling. Without it a WER reduction has no scale: 4% of a reachable
@@ -277,84 +237,6 @@ DURATION_BUCKETS = [
     ("5-10s", 5.0, 10.0),
     ("10s+", 10.0, float("inf")),
 ]
-
-
-def significance(systems: dict, metadata: dict, config: dict) -> tuple[list[str], dict]:
-    """Confidence intervals on the WER reduction, overall and per group.
-
-    The LT-vs-TD gap is the finding this project exists to report, and it rests
-    on the smaller group. Without an interval there is no way to tell a real
-    difference from 1,466 utterances of noise.
-    """
-    mode = config["inference_modes"][0]
-    system_name = f"gensec_{mode}"
-    if system_name not in systems:
-        return [], {}
-
-    iterations = config.get("bootstrap_iterations", 1000)
-    rng = random.Random(config["seed"])
-
-    baseline_pairs = systems["whisper_1best"]
-    system_pairs = systems[system_name]
-    baseline_all = utterance_errors(baseline_pairs)
-    system_all = utterance_errors(system_pairs)
-
-    lines = [
-        f"\n\nSignificance ({iterations:,} bootstrap resamples of the utterance set)",
-        "-" * 72,
-        f"{system_name} vs whisper_1best",
-    ]
-    summary: dict[str, dict] = {}
-    per_group: dict[str, list[float]] = {}
-
-    subsets = {"overall": list(range(len(baseline_all)))}
-    for group in sorted({metadata.get(uid, {}).get("group", "") for uid, _, _ in baseline_pairs} - {""}):
-        subsets[group] = [
-            i for i, (uid, _, _) in enumerate(baseline_pairs)
-            if metadata.get(uid, {}).get("group") == group
-        ]
-
-    for label, rows in subsets.items():
-        if len(rows) < 2:
-            continue
-        base = [baseline_all[i] for i in rows]
-        syst = [system_all[i] for i in rows]
-        point = (sum(base) - sum(syst)) / sum(base) if sum(base) else 0.0
-        draws = bootstrap_reductions(base, syst, iterations, rng)
-        low, high = interval(draws)
-        per_group[label] = draws
-        summary[label] = {"utterances": len(rows), "reduction": point, "ci_low": low, "ci_high": high}
-        lines.append(
-            f"  {label:<12}{len(rows):>8}{point:>10.2%}   95% CI [{low:+.2%}, {high:+.2%}]"
-        )
-
-    # Does correction help one group more than the other? Differencing the two
-    # bootstrap distributions gives the interval; the share of draws on the
-    # wrong side of zero is the two-sided p-value.
-    if "LT" in per_group and "TD" in per_group:
-        paired = min(len(per_group["LT"]), len(per_group["TD"]))
-        gaps = [per_group["TD"][i] - per_group["LT"][i] for i in range(paired)]
-        low, high = interval(gaps)
-        point = summary["TD"]["reduction"] - summary["LT"]["reduction"]
-
-        wrong_side = sum(1 for g in gaps if (g <= 0) == (point > 0))
-        p_value = min(2 * wrong_side / len(gaps), 1.0) if gaps else 1.0
-        # No draw landed on the wrong side, so all this resolution can say is
-        # that p is below the smallest value it could have measured.
-        floor = 2 / len(gaps) if gaps else 1.0
-        shown = f"p = {p_value:.3f}" if wrong_side else f"p < {floor:.3f}"
-        verdict = "significant at p<0.05" if p_value < 0.05 else "NOT significant at p<0.05"
-
-        summary["TD_minus_LT"] = {"difference": point, "ci_low": low, "ci_high": high,
-                                  "p_value": p_value, "p_below": None if wrong_side else floor,
-                                  "significant": p_value < 0.05}
-        lines += [
-            "",
-            f"  {'TD - LT':<12}{'':>8}{point:>10.2%}   95% CI [{low:+.2%}, {high:+.2%}]",
-            f"  {shown} - {verdict}",
-        ]
-
-    return lines, summary
 
 
 def breakdown(systems: dict, keep, label: str) -> list[str]:
@@ -402,7 +284,7 @@ def corpus_metrics(systems: dict, metadata: dict) -> list[dict]:
 
     rows = []
     for corpus, subsets in sorted(grouped.items()):
-        children = {metadata[uid]["child_id"] for uid, _, _ in subsets["whisper_1best"]}
+        children = {metadata[row[0]]["child_id"] for row in subsets["whisper_1best"]}
         scores = {}
         for name, triples in subsets.items():
             result = score(triples)
@@ -419,21 +301,45 @@ def main(config: dict | None = None) -> None:
     if not predictions_path(config, mode).is_file():
         raise SystemExit(f"Missing predictions: {predictions_path(config, mode)}")
 
-    systems = collect_systems(config)
+    nbest = json.loads(config["nbest_path"].read_text(encoding="utf-8"))
+    systems = {
+        key: [score_row(row) for row in rows] for key, rows in collect_systems(config, nbest).items()
+    }
     results = {name: score(pairs) for name, pairs in systems.items()}
 
     # The compositional floor needs every candidate, not one chosen string, so
     # it is scored separately and folded into the table afterwards.
-    nbest = json.loads(config["nbest_path"].read_text(encoding="utf-8"))
     results["oracle_compositional"] = score_compositional_oracle(
-        [(uid, truth, candidates(nbest, uid)) for uid, truth, _ in systems["whisper_1best"]]
+        [(item.uid, item.truth, candidates(nbest, item.uid)) for item in systems["whisper_1best"]]
     )
-
-    metadata = {}
-    if config["metadata_path"].is_file():
-        metadata = json.loads(config["metadata_path"].read_text(encoding="utf-8"))
-
-    config["results_dir"].mkdir(parents=True, exist_ok=True)
+    metadata = json.loads(config["metadata_path"].read_text(encoding="utf-8"))
+    children = child_metrics.aggregate_child_errors(
+        systems["whisper_1best"], systems[f"gensec_{mode}"], metadata
+    )
+    for prefix, system in (("whisper", "whisper_1best"), ("gensec", f"gensec_{mode}")):
+        if (
+            children.n_utterances.sum() != results[system]["utterances"]
+            or children.ref_words.sum() != results[system]["reference_words"]
+        ):
+            raise ValueError(f"Unreconciled {system} denominators")
+        for key in (*child_metrics.ERRORS, "errors"):
+            if (
+                children[f"{prefix}_{key}"].sum()
+                != results[system]["total_errors" if key == "errors" else key]
+            ):
+                raise ValueError(f"Unreconciled {system} {key}")
+    settings = config["analysis"]
+    significance_summary = bootstrap_pooled_wer(children, settings, config["seed"])
+    method = {
+        "unit": "child",
+        "paired": True,
+        "iterations": settings["bootstrap_iterations"],
+        "confidence": 1 - settings["alpha"],
+        "seed": config["seed"],
+        "interval": "percentile-linear",
+        "systems": ["whisper_1best", f"gensec_{mode}"],
+    }
+    scoring = child_metrics.provenance(config, predictions_path(config, mode))
 
     lines = [
         "GenSEC evaluation",
@@ -459,25 +365,20 @@ def main(config: dict | None = None) -> None:
                 f"\n{name} vs whisper_1best: {reduction:+.2%} relative WER reduction ({verdict})"
             )
 
-    significance_lines, significance_summary = significance(systems, metadata, config)
-    lines += significance_lines
+    lines += ["", *format_pooled(significance_summary, method)]
 
     # Late-talker vs typically-developing. This split is the reason the dataset
     # is worth running GenSEC over at all, so it gets its own table rather than
     # being averaged away into the corpus number.
-    if metadata:
-        groups = sorted({metadata.get(uid, {}).get("group", "") for uid, _, _ in systems["whisper_1best"]} - {""})
-        if groups:
-            lines.append("\n\nBy group (LT = late talker, TD = typically developing)")
-            lines.append("-" * 72)
-            lines.append(f"{'':<28}{'utts':>8}{'WER':>10}{'exact':>10}")
-            for group in groups:
-                lines += breakdown(
-                    systems, lambda t, g=group: metadata.get(t[0], {}).get("group") == g, group
-                )
+    groups = sorted(children.group.unique())
+    lines.append("\n\nBy group (LT = late talker, TD = typically developing)")
+    lines.append("-" * 72)
+    lines.append(f"{'':<28}{'utts':>8}{'WER':>10}{'exact':>10}")
+    for group in groups:
+        lines += breakdown(
+            systems, lambda t, g=group: metadata.get(t[0], {}).get("group") == g, group
+        )
 
-    # Reference length. A one-word reference makes sentence WER unbounded, so a
-    # handful of them can dominate a corpus number; this shows how much.
     lines.append("\n\nBy reference length")
     lines.append("-" * 72)
     lines.append(f"{'':<28}{'utts':>8}{'WER':>10}{'exact':>10}")
@@ -531,18 +432,21 @@ def main(config: dict | None = None) -> None:
             lines.append(f"  hyp: {hypothesis}")
 
     report = "\n".join(lines)
-    print(report)
-    (config["results_dir"] / "wer_report.txt").write_text(report, encoding="utf-8")
-
     metrics = {
         name: {key: value for key, value in result.items() if key != "worst"}
         for name, result in results.items()
     }
-    if significance_summary:
-        metrics["significance"] = significance_summary
     metrics["by_reference_length"] = length_metrics
-    if metadata:
-        metrics["by_corpus"] = corpus_metrics(systems, metadata)
+    metrics["by_corpus"] = corpus_metrics(systems, metadata)
+    output = config["results_dir"] / "analysis"
+    output.mkdir(parents=True, exist_ok=True)
+    path = output / "child_error_totals.csv"
+    children.to_csv(path, index=False)
+    print(report)
+    (config["results_dir"] / "wer_report.txt").write_text(report, encoding="utf-8")
+
+    metrics.update(scoring=scoring, totals_sha256=child_metrics.digest(path),
+                   bootstrap_method=method, significance=significance_summary)
     (config["results_dir"] / "metrics.json").write_text(
         json.dumps(metrics, indent=2), encoding="utf-8"
     )
