@@ -62,9 +62,9 @@ def canonicalize_hums(text: str) -> str:
     return " ".join(HUM_CANONICAL if word in HUM_FORMS else word for word in text.split())
 
 
-def normalize_prediction_for_scoring(text: str, canonicalize_fillers: bool = True) -> str:
+def normalize_prediction_for_scoring(text: str) -> str:
     """Normalize a predicted transcript to the upstream reference conventions."""
     text = fix_mojibake(unicodedata.normalize("NFKC", str(text or ""))).replace("’", "'")
     text = WHISPER_CONTROL_TOKEN_RE.sub(" ", text).lower()
     text = collapse_whitespace(PUNCTUATION_RE.sub(" ", text))
-    return canonicalize_hums(text) if canonicalize_fillers else text
+    return canonicalize_hums(text)

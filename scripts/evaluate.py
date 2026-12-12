@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import sys
+from heapq import nlargest
 from pathlib import Path
 from typing import NamedTuple
 
@@ -131,7 +132,6 @@ def score_compositional_oracle(triples: list[tuple[str, str, list[str]]]) -> dic
         "total_errors": unreachable,
         "wer": unreachable / reference_words if reference_words else 0.0,
         "exact_match_rate": 0.0,
-        "worst": [],
     }
 
 
@@ -161,15 +161,12 @@ def score_row(row):
 def score(pairs):
     totals = dict.fromkeys(child_metrics.ERRORS, 0)
     words = exact = 0
-    worst = []
     for pair in pairs:
         item = pair if isinstance(pair, Scored) else score_row(pair)
-        for key, count in zip(child_metrics.ERRORS, item.errors):
+        for key, count in zip(child_metrics.ERRORS, item.errors, strict=True):
             totals[key] += count
         words += item.words
         exact += item.exact
-        if item.words:
-            worst.append((sum(item.errors) / item.words, item.uid, item.truth, item.hypothesis))
     errors = sum(totals.values())
     return dict(
         utterances=len(pairs),
@@ -178,7 +175,6 @@ def score(pairs):
         total_errors=errors,
         wer=errors / words if words else 0.0,
         exact_match_rate=exact / len(pairs) if pairs else 0.0,
-        worst=sorted(worst, key=lambda item: -item[0])[:WORST_EXAMPLES],
     )
 
 
@@ -263,8 +259,7 @@ def reference_length_metrics(systems: dict) -> list[dict]:
         scores = {}
         for name, triples in systems.items():
             subset = [t for t in triples if low <= len(t[1].split()) <= high]
-            result = score(subset)
-            scores[name] = {key: value for key, value in result.items() if key != "worst"}
+            scores[name] = score(subset)
 
         buckets.append({"label": label, "systems": scores})
 
@@ -285,10 +280,7 @@ def corpus_metrics(systems: dict, metadata: dict) -> list[dict]:
     rows = []
     for corpus, subsets in sorted(grouped.items()):
         children = {metadata[row[0]]["child_id"] for row in subsets["whisper_1best"]}
-        scores = {}
-        for name, triples in subsets.items():
-            result = score(triples)
-            scores[name] = {key: value for key, value in result.items() if key != "worst"}
+        scores = {name: score(triples) for name, triples in subsets.items()}
         rows.append({"corpus": corpus, "children": len(children), "systems": scores})
 
     return rows
@@ -421,21 +413,17 @@ def main(config: dict | None = None) -> None:
         systems, lambda t: len(t[1].split()) >= 3, "3+ words"
     )
 
-    for name, result in results.items():
-        if not result["worst"]:
-            continue
+    for name, items in systems.items():
+        ranked = ((sum(item.errors) / item.words, item) for item in items if item.words)
         lines.append(f"\n\nWorst utterances - {name}")
         lines.append("-" * 72)
-        for sentence_wer, utterance_id, reference, hypothesis in result["worst"]:
-            lines.append(f"{utterance_id}  sentence_wer={sentence_wer:.2f}")
-            lines.append(f"  ref: {reference}")
-            lines.append(f"  hyp: {hypothesis}")
+        for sentence_wer, item in nlargest(WORST_EXAMPLES, ranked, key=lambda pair: pair[0]):
+            lines.append(f"{item.uid}  sentence_wer={sentence_wer:.2f}")
+            lines.append(f"  ref: {item.truth}")
+            lines.append(f"  hyp: {item.hypothesis}")
 
     report = "\n".join(lines)
-    metrics = {
-        name: {key: value for key, value in result.items() if key != "worst"}
-        for name, result in results.items()
-    }
+    metrics = results.copy()
     metrics["by_reference_length"] = length_metrics
     metrics["by_corpus"] = corpus_metrics(systems, metadata)
     output = config["results_dir"] / "analysis"

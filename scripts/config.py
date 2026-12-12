@@ -83,9 +83,8 @@ def load_config(path: Path | None = None) -> dict:
 def clip_seconds(utterance_id: str) -> float | None:
     """Clip duration, read straight out of the id.
 
-    Clips are named `<transcript_hash>_<start_ms>_<end_ms>_<ordinal>`, so how
-    long the audio was is known before it is opened. Both the ASR decode budget
-    and the correction decode budget depend on it.
+    Clips are named `<transcript_hash>_<start_ms>_<end_ms>_<ordinal>`.
+    Filtering, ASR batching and duration reports use these timestamps.
     """
     parts = utterance_id.split("_")
     if len(parts) < 4:

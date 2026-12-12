@@ -42,6 +42,11 @@ class IntegrationTests(unittest.TestCase):
             cfg["nbest_path"].write_text(json.dumps(nbest))
             evaluate.predictions_path(cfg, cfg["inference_modes"][0]).write_text("\n".join(rows))
             evaluate.main(cfg)
+            report = (root / "wer_report.txt").read_text(encoding="utf-8")
+            worst = report.split("Worst utterances - gensec_zero_shot\n")[1].split("\n\n")[0]
+            ranked = [line.split()[0] for line in worst.splitlines() if "sentence_wer=" in line]
+            # All deletions tie at WER 1. Keep the first ten in prediction order.
+            self.assertEqual(ranked, [row.split(",")[0] for row in rows if row.endswith(",")][:10])
             run_analysis.main(cfg)
             output = root / "analysis"
             result = json.loads((output / "statistical_metrics.json").read_text())

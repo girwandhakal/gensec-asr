@@ -1,21 +1,4 @@
-"""
-What this file is for:
-A diagnostic, not a pipeline stage. Prints what the remaining errors actually
-are - which words get substituted for which, what goes missing, what gets
-invented - so effort goes where the errors are rather than where they are
-assumed to be.
-
-High-level role in the pipeline:
-Nothing downstream reads this. Run it when a WER number needs explaining:
-
-    python -u scripts/analyze_errors.py
-
-It answers, concretely, whether the remaining loss is an orthography problem
-that a normalization rule could fix for free, or an acoustic one that needs a
-better ASR. On the 2026-08-27 run the answer was the second: 23,219
-substitutions spread over 16,052 distinct pairs, the most common accounting for
-0.5% of them.
-"""
+"""Inspect common substitutions, deletions and insertions in saved GenSEC predictions."""
 
 from __future__ import annotations
 
@@ -26,8 +9,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from config import load_config, predictions_path
 from evaluate import align
-from text import normalize_prediction_for_scoring
 from reference_io import read_prediction_rows
+from text import normalize_prediction_for_scoring
 
 TOP = 25
 
@@ -60,11 +43,7 @@ def tally(pairs) -> tuple[Counter, Counter, Counter]:
 
 
 def concentration(counter: Counter) -> str:
-    """How much of the loss the worst offenders carry.
-
-    A short head means a normalization rule can win it back. A flat tail means
-    the errors are real and no amount of text munging will help.
-    """
+    """Summarize how often the most frequent error types occur."""
     total = sum(counter.values())
     if not total:
         return "nothing to report"
@@ -102,15 +81,15 @@ def main(config: dict | None = None) -> None:
         for word, count in counter.most_common(TOP):
             print(f"  {count:>6}  {word!r}")
 
-    # A prediction whose last word ends in an apostrophe was cut mid-word, which
-    # means the generation cap bound too tightly on that clip.
-    truncated = [
-        row for row in rows
-        if str(row["prediction"]).split() and str(row["prediction"]).split()[-1].endswith("'")
-    ]
-    print(f"\nTRUNCATED MID-WORD  {len(truncated):,} of {len(rows):,} "
-          f"({len(truncated) / len(rows):.2%}) - raise generation_min_tokens if this grows")
-    for word, count in Counter(str(r["prediction"]).split()[-1] for r in truncated).most_common(5):
+    endings = Counter()
+    for row in rows:
+        words = row["prediction"].split()
+        if words and words[-1].endswith("'"):
+            endings[words[-1]] += 1
+    count = endings.total()
+    rate = f" ({count / len(rows):.2%})" if rows else ""
+    print(f"\nPOSSIBLE MID-WORD TRUNCATIONS  {count:,} of {len(rows):,}{rate}")
+    for word, count in endings.most_common(5):
         print(f"  {count:>6}  {word!r}")
 
 
