@@ -1,0 +1,74 @@
+GenSEC child-level statistical analysis
+
+Minimum utterances per child: 5
+Marginal intervals: 95.0%. Two-sided tests.
+all: 102 children, 14918 utterances, LT 23, TD 79
+eligible: 100 children, 14911 utterances, LT 22, TD 78
+shared: 58 children, 4237 utterances, LT 19, TD 39
+Exclusions by corpus and group are in population_summary.csv.
+
+Paired child-cluster bootstrap (10,000 draws, 95.0% percentile intervals)
+overall: 102 children, 14918 utterances
+  whisper_wer: 40.52%  CI [36.49, 45.01]%
+  gensec_wer: 34.41%  CI [29.79, 39.55]%
+  absolute: 6.11 pp  CI [5.15, 7.13] pp
+  relative reduction: 15.08%  CI [11.74, 18.86]%
+LT: 23 children, 1665 utterances
+  whisper_wer: 52.95%  CI [45.33, 61.84]%
+  gensec_wer: 44.67%  CI [36.14, 54.50]%
+  absolute: 8.28 pp  CI [6.62, 9.81] pp
+  relative reduction: 15.64%  CI [11.26, 20.71]%
+TD: 79 children, 13253 utterances
+  whisper_wer: 38.64%  CI [34.20, 43.54]%
+  gensec_wer: 32.86%  CI [27.71, 38.59]%
+  absolute: 5.78 pp  CI [4.71, 6.87] pp
+  relative reduction: 14.96%  CI [11.08, 19.51]%
+  Descriptive TD minus LT relative gap: -0.68 pp  CI [-7.16, 5.62] pp
+
+Paired improvement per child (Whisper minus GenSEC)
+overall (n=100): +5.79 pp, CI [+4.40 pp, +7.19 pp], t=8.232, df=99, p=7.634e-13
+  WER 45.04% to 39.25%, median +7.05 pp, SD +7.04 pp, dz=0.8232
+  improved 82 (82.0%), unchanged 1 (1.0%), worsened 17 (17.0%)
+LT (n=22): +8.50 pp, CI [+6.06 pp, +10.94 pp], t=7.245, df=21, p=3.888e-07
+  WER 54.42% to 45.91%, median +8.10 pp, SD +5.51 pp, dz=1.545
+  improved 20 (90.9%), unchanged 0 (0.0%), worsened 2 (9.1%)
+  Holm p=3.888e-07 (family size 2)
+TD (n=78): +5.03 pp, CI [+3.39 pp, +6.66 pp], t=6.116, df=77, p=3.702e-08
+  WER 42.40% to 37.37%, median +6.26 pp, SD +7.26 pp, dz=0.6925
+  improved 62 (79.5%), unchanged 1 (1.3%), worsened 15 (19.2%)
+  Holm p=7.403e-08 (family size 2)
+Secondary bootstrap CI for mean gain [+4.38 pp, +7.15 pp]
+
+Absolute gain comparisons (LT minus TD)
+Supporting unadjusted Welch: +3.48 pp, CI [+0.59 pp, +6.36 pp], t=2.426, df=43.77, p=0.01945
+Primary corpus-adjusted OLS, HC3: -0.32 pp, CI [-3.80 pp, +3.16 pp], t=-0.1833, df=55, p=0.8552
+Corpus-specific Welch comparisons (separate Holm family)
+Braunwald (TD only, n=1): gain -1.75 pp. No group contrast.
+EHS (TD only, n=5): gain -9.39 pp. No group contrast.
+ENNI (LT 14, TD 34, weight 79.87%): -1.06 pp, CI [-4.82 pp, +2.69 pp], t=-0.5982, df=16.78, p=0.5577
+  LT gain +8.72 pp, TD gain +9.78 pp, Holm p=1 (family size 2)
+EllisWeismer (LT 5, TD 5, weight 20.13%): +2.64 pp, CI [-8.00 pp, +13.27 pp], t=0.5879, df=6.873, p=0.5754
+  LT gain +8.93 pp, TD gain +6.30 pp, Holm p=1 (family size 2)
+Gelman (TD only, n=4): gain -8.72 pp. No group contrast.
+HSLLD (TD only, n=5): gain -0.68 pp. No group contrast.
+OCSC (TD only, n=23): gain +4.88 pp. No group contrast.
+POLER (TD only, n=1): gain +2.76 pp. No group contrast.
+Rescorla (LT only, n=3): gain +6.78 pp. No group contrast.
+
+Sensitivity checks
+Within-corpus HC3 permutation, approximate p=0.8486 
+Equal corpus weights (approximate): +0.79 pp, CI [-4.66 pp, +6.23 pp], t=0.326, df=9.111, p=0.7518
+Minimum 1: n=102, shared ['ENNI', 'EllisWeismer'], unadjusted +4.04 pp, adjusted +0.47 pp
+Minimum 5: n=100, shared ['ENNI', 'EllisWeismer'], unadjusted +3.48 pp, adjusted -0.32 pp
+Minimum 10: n=98, shared ['ENNI', 'EllisWeismer'], unadjusted +3.66 pp, adjusted +0.15 pp
+
+Diagnostics and limitations
+LT gain Shapiro-Wilk p=0.2428 (diagnostic only)
+TD gain Shapiro-Wilk p=0.0009674 (diagnostic only)
+The adjusted estimate describes children in overlapping corpora only.
+Small cells limit precision. Group associations do not establish causation or equivalence.
+These analyses were chosen after inspecting results.
+
+Method paired-child-v1, seed 42, mode zero_shot
+Settings {'alpha': 0.05, 'min_utterances': 5, 'sensitivity_thresholds': [1, 5, 10], 'bootstrap_iterations': 10000, 'permutation_iterations': 20000, 'reference_group': 'TD'}
+Versions {'numpy': '1.26.4', 'scipy': '1.14.1', 'statsmodels': '0.14.4', 'pandas': '2.2.2'}

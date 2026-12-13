@@ -11,7 +11,6 @@ reference_report_filename: media_download_report.csv
 
 # Whisper n-best generation
 asr_model_id: rishabhjain16/whisper_medium_to_myst55h
-audio_extension: .mp3
 sample_rate: 16000
 max_clip_seconds: 30  # Whisper window
 min_clip_seconds: 0.5  # Exclude implausibly short aligned speech
@@ -61,8 +60,13 @@ inference_modes: [zero_shot]  # Options: zero_shot, one_shot, few_shot
 few_shot_examples: 5
 icl_demo_hypotheses: 3  # Hypotheses per demonstration
 
-# LT/TD confidence-interval resamples
-bootstrap_iterations: 1000
+analysis:
+  alpha: 0.05
+  min_utterances: 5
+  sensitivity_thresholds: [1, 5, 10]
+  bootstrap_iterations: 10000
+  permutation_iterations: 20000
+  reference_group: TD
 
 data_dir: data
 work_dir: work_directory
