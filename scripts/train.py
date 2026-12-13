@@ -15,7 +15,6 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-import random
 import shutil
 import sys
 from pathlib import Path
@@ -34,7 +33,8 @@ from transformers import (
 )
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import ZERO_SHOT, load_config, predictions_path, transcript_id
+from child_splits import ChildSplits, make_splits, split_fingerprint, write_splits
+from config import ZERO_SHOT, load_config, predictions_path
 from text import collapse_whitespace
 
 INSTRUCTION = """You are correcting ASR output.
@@ -91,69 +91,6 @@ def load_examples(config: dict) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def make_splits(examples: pd.DataFrame, config: dict, metadata: dict, *, save=True,
-                stratify_corpus=False):
-    """Keep all recordings of each child together, stratified by LT/TD."""
-    positions: dict[str, dict[str, list[int]]] = {}
-    for position, utterance_id in enumerate(examples["id"]):
-        child = metadata[utterance_id]["child_id"]
-        if not child:
-            raise ValueError(f"Missing child ID for {utterance_id}")
-        group = metadata[utterance_id]["group"]
-        if stratify_corpus:
-            group = (group, metadata[utterance_id].get("corpus", "unknown"))
-        positions.setdefault(group, {}).setdefault(child, []).append(position)
-
-    test_positions: list[int] = []
-    for group in sorted(positions):
-        children = positions[group]
-        order = sorted(children)
-        random.Random(f"{config['seed']}:{group}").shuffle(order)
-        taken = 0
-        held_out = 0
-        total = sum(len(rows) for rows in children.values())
-        if stratify_corpus:
-            # Validation is sampled by child, within each group/corpus stratum.
-            count = min(len(order) - 1, max(1, round(len(order) * config["test_size"])))
-            selected = order[:count] if len(order) > 1 else []
-        else:
-            target = config["test_size"] * total
-            selected = []
-            for child in order:
-                size = len(children[child])
-                if taken and abs(taken + size - target) > abs(taken - target):
-                    break
-                selected.append(child)
-                taken += size
-            taken = 0
-        for child in selected:
-            size = len(children[child])
-            test_positions.extend(children[child])
-            taken += size
-            held_out += 1
-        print(
-            f"  {group}: {held_out}/{len(children)} children, "
-            f"{taken:,}/{total:,} utterances held out ({taken / total:.1%})"
-        )
-
-    test_mask = pd.Series(False, index=examples.index)
-    test_mask.iloc[test_positions] = True
-    train_frame, test_frame = examples[~test_mask.to_numpy()], examples[test_mask.to_numpy()]
-    train_children = {metadata[i]["child_id"] for i in train_frame["id"]}
-    test_children = {metadata[i]["child_id"] for i in test_frame["id"]}
-    assert not train_children & test_children, "child leaked across the split"
-    train_transcripts = {transcript_id(i) for i in train_frame["id"]}
-    test_transcripts = {transcript_id(i) for i in test_frame["id"]}
-    assert not train_transcripts & test_transcripts, "transcript leaked across the split"
-
-    if save:
-        config["splits_dir"].mkdir(parents=True, exist_ok=True)
-        train_frame.to_csv(config["splits_dir"] / "train_split.csv", index=False)
-        test_frame.to_csv(config["splits_dir"] / "test_split.csv", index=False)
-    print(f"Train: {len(train_frame):,} | Held out: {len(test_frame):,}")
-    return train_frame, test_frame
-
-
 class AbortOnDeadTraining(TrainerCallback):
     """Stop the job the moment the optimizer stops updating weights.
 
@@ -187,7 +124,7 @@ class AbortOnDeadTraining(TrainerCallback):
             )
 
 
-def fine_tune(train_frame: pd.DataFrame, tokenizer, config, metadata):
+def fine_tune(splits: ChildSplits, tokenizer, config, checkpoint_signature: str):
     def tokenize(batch):
         prompts = [build_nbest_prompt(h) for h in batch["input"]]
         model_inputs = tokenizer(
@@ -198,31 +135,26 @@ def fine_tune(train_frame: pd.DataFrame, tokenizer, config, metadata):
         )["input_ids"]
         return model_inputs
 
-    training, validation = make_splits(
-        train_frame, {**config, "test_size": config["eval_size"]}, metadata,
-        save=False, stratify_corpus=True
-    )
-    if validation.empty:
+    if splits.validation.empty:
         raise ValueError("No validation children available after group/corpus stratification")
-    split = {}
-    for name, frame in [("train", training), ("test", validation)]:
+    datasets = {}
+    for name, frame in (("train", splits.train), ("validation", splits.validation)):
         dataset = Dataset.from_pandas(frame[["input", "output"]], preserve_index=False)
-        split[name] = dataset.map(tokenize, batched=True, remove_columns=dataset.column_names)
-    print(f"Fine-tune on {len(split['train']):,} | validate on {len(split['test']):,}")
+        datasets[name] = dataset.map(tokenize, batched=True, remove_columns=dataset.column_names)
+    print(f"Fine-tune on {len(splits.train):,} | validate on {len(splits.validation):,}")
 
     work_dir = Path(config["work_dir"])
     work_dir.mkdir(parents=True, exist_ok=True)
     marker = work_dir / "trainer_signature.txt"
-    current_signature = training_signature(config)
     checkpoints = sorted(work_dir.glob("checkpoint-*"),
                          key=lambda path: int(path.name.split("-")[-1]))
-    signature_mismatch = (marker.read_text(encoding="utf-8") != current_signature
+    signature_mismatch = (marker.read_text(encoding="utf-8") != checkpoint_signature
                           if marker.exists() else bool(checkpoints))
     if signature_mismatch:
         for stale in checkpoints:
             shutil.rmtree(stale)
         checkpoints = []
-    marker.write_text(current_signature, encoding="utf-8")
+    marker.write_text(checkpoint_signature, encoding="utf-8")
 
     model = AutoModelForSeq2SeqLM.from_pretrained(config["gensec_model_id"])
     arguments = Seq2SeqTrainingArguments(
@@ -252,8 +184,8 @@ def fine_tune(train_frame: pd.DataFrame, tokenizer, config, metadata):
     trainer = Seq2SeqTrainer(
         model=model,
         args=arguments,
-        train_dataset=split["train"],
-        eval_dataset=split["test"],
+        train_dataset=datasets["train"],
+        eval_dataset=datasets["validation"],
         data_collator=DataCollatorForSeq2Seq(tokenizer, model=model),
         callbacks=[AbortOnDeadTraining(), EarlyStoppingCallback(early_stopping_patience=2)],
     )
@@ -262,10 +194,7 @@ def fine_tune(train_frame: pd.DataFrame, tokenizer, config, metadata):
     final_checkpoint = config["work_dir"] / "final_checkpoint"
     trainer.save_model(str(final_checkpoint))
     tokenizer.save_pretrained(str(final_checkpoint))
-    (final_checkpoint / "train_rows.txt").write_text(str(len(train_frame)), encoding="utf-8")
-    (final_checkpoint / "training_signature.txt").write_text(
-        training_signature(config), encoding="utf-8"
-    )
+    (final_checkpoint / "training_signature.txt").write_text(checkpoint_signature, encoding="utf-8")
     print(f"Saved model to {final_checkpoint}")
 
     for checkpoint in work_dir.glob("checkpoint-*"):
@@ -358,7 +287,6 @@ def run_inference(model, tokenizer, test_frame, config) -> None:
                 "input": " | ".join(example["input"]),
                 "one_best": one_best,
                 "input_token_count": tokens,
-                "retained_icl_examples": 0,  # Preserve the prediction CSV schema.
                 "retained_input_hypotheses": hyps,
                 "truth": example["output"],
                 "prediction": cleaned_pred,
@@ -393,14 +321,12 @@ INFERENCE_SIGNATURE_KEYS = (
 )
 
 
-def training_signature(config: dict) -> str:
+def training_signature(config: dict, splits: ChildSplits) -> str:
     """Fingerprint the examples and settings that determine the fine-tune."""
-    if "_processed_sha256" not in config:
-        digest = hashlib.sha256()
-        with config["processed_path"].open("rb") as handle:
-            for block in iter(lambda: handle.read(1024 * 1024), b""):
-                digest.update(block)
-        config["_processed_sha256"] = digest.hexdigest()
+    digest = hashlib.sha256()
+    with config["processed_path"].open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
     keys = (
         "methodology_version", "gensec_model_id", "seed", "test_size",
         "eval_size", "num_train_epochs", "learning_rate", "train_batch_size",
@@ -412,18 +338,19 @@ def training_signature(config: dict) -> str:
     payload["prompt_format"] = "instruction_hypotheses_v2"
     payload["validation_scheme"] = "group_corpus_child_count_v1"
     payload["scheduler"] = "cosine_warmup_0.1_best_eval_loss_early_stop_2"
-    payload["processed_sha256"] = config["_processed_sha256"]
+    payload["processed_sha256"] = digest.hexdigest()
+    payload["train_ids_sha256"] = split_fingerprint(splits.train)
+    payload["validation_ids_sha256"] = split_fingerprint(splits.validation)
     return json.dumps(payload, sort_keys=True, default=str)
 
 
-def inference_signature(config: dict, train_rows: int, test_rows: int) -> dict:
+def inference_signature(config: dict, checkpoint_signature: str, test: pd.DataFrame) -> dict:
     """A stable description of everything the predictions depend on."""
     payload = {key: config[key] for key in INFERENCE_SIGNATURE_KEYS if key in config}
     payload["mode"] = ZERO_SHOT
-    payload["training_signature"] = training_signature(config)
+    payload["training_signature"] = checkpoint_signature
     payload["prediction_format"] = "raw_model_output_v2"
-    payload["train_rows"] = train_rows
-    payload["test_rows"] = test_rows
+    payload["test_ids_sha256"] = split_fingerprint(test)
     return payload
 
 
@@ -431,7 +358,7 @@ def signature_path(config: dict) -> Path:
     return predictions_path(config).with_suffix(".signature.json")
 
 
-def predictions_are_current(config: dict, train_rows: int, test_rows: int) -> bool:
+def predictions_are_current(config: dict, expected: dict) -> bool:
     path, stamp = predictions_path(config), signature_path(config)
     if not path.is_file() or not stamp.is_file():
         return False
@@ -439,12 +366,7 @@ def predictions_are_current(config: dict, train_rows: int, test_rows: int) -> bo
         saved = json.loads(stamp.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
         return False
-    if not isinstance(saved, dict):
-        return False
-    # Older zero-shot signatures included these unused settings.
-    saved.pop("few_shot_examples", None)
-    saved.pop("icl_demo_hypotheses", None)
-    return saved == inference_signature(config, train_rows, test_rows)
+    return saved == expected
 
 
 def main(config: dict | None = None) -> None:
@@ -462,59 +384,30 @@ def main(config: dict | None = None) -> None:
             "LT/TD group, so it cannot be built without it - run stage 1 first."
         )
 
-    examples = load_examples(config)
-    train_frame, test_frame = make_splits(examples, config, metadata)
+    splits = make_splits(load_examples(config), config, metadata)
+    write_splits(splits, config["splits_dir"])
+    checkpoint_signature = training_signature(config, splits)
+    prediction_signature = inference_signature(config, checkpoint_signature, splits.test)
 
-    if predictions_are_current(config, len(train_frame), len(test_frame)):
+    if predictions_are_current(config, prediction_signature):
         print(f"Using existing predictions: {predictions_path(config)}")
         return
 
     tokenizer = AutoTokenizer.from_pretrained(config["gensec_model_id"])
-
-    # Stage 4 is two expensive halves and only the second one is cheap to
-    # repeat. Inference dying - on an OOM, or a walltime - used to throw away a
-    # finished fine-tune, because the stage only skips on the predictions file.
-    # That reuse used to key on the checkpoint directory merely existing, which
-    # silently ran a stale fine-tune against a train split that had since grown
-    # or been rebuilt (2026-08-31: stage 2/3 reworked the n-best data and the
-    # train split changed from 59,937 to 67,249 rows, but inference still ran
-    # the 2026-08-26 checkpoint trained on the old split - a real train/test
-    # mismatch, not a decoding regression). Stamp the row count the checkpoint
-    # was trained on and retrain whenever the current split doesn't match it.
     final_checkpoint = config["work_dir"] / "final_checkpoint"
-    stamp_path = final_checkpoint / "train_rows.txt"
-    training_signature_path = final_checkpoint / "training_signature.txt"
-    stamp = stamp_path.read_text(encoding="utf-8").strip() if stamp_path.is_file() else None
-    signature = (
-        training_signature_path.read_text(encoding="utf-8").strip()
-        if training_signature_path.is_file()
-        else None
-    )
-
-    if (
-        final_checkpoint.is_dir()
-        and stamp == str(len(train_frame))
-        and signature == training_signature(config)
-    ):
-        print(
-            f"Using existing fine-tune: {final_checkpoint} "
-            f"(trained on {stamp} rows, {signature})"
-        )
+    marker = final_checkpoint / "training_signature.txt"
+    if marker.is_file() and marker.read_text(encoding="utf-8").strip() == checkpoint_signature:
+        print(f"Using existing fine-tune: {final_checkpoint}")
         model = AutoModelForSeq2SeqLM.from_pretrained(str(final_checkpoint))
     else:
         if final_checkpoint.is_dir():
-            print(
-                f"Discarding fine-tune at {final_checkpoint}: trained on "
-                f"{stamp or 'an unknown number of'} rows / {signature or 'unknown methodology'}, "
-                f"current split has {len(train_frame):,} / {training_signature(config)} "
-                "- retraining"
-            )
-        model = fine_tune(train_frame, tokenizer, config, metadata)
+            print(f"Checkpoint settings or split changed at {final_checkpoint}; retraining")
+        model = fine_tune(splits, tokenizer, config, checkpoint_signature)
 
     print(f"===== inference: {ZERO_SHOT} =====")
-    run_inference(model, tokenizer, test_frame, config)
+    run_inference(model, tokenizer, splits.test, config)
     signature_path(config).write_text(
-        json.dumps(inference_signature(config, len(train_frame), len(test_frame)), sort_keys=True),
+        json.dumps(prediction_signature, sort_keys=True),
         encoding="utf-8",
     )
 

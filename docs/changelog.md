@@ -2,6 +2,12 @@
 
 ## 2026-12-13
 
+- Compute train, validation, and test membership once and save each partition
+  separately. Include ordered partition IDs in model and prediction signatures
+  so membership changes invalidate stale caches even when row counts match.
+
+- Omit the unused in-context example count from new prediction CSVs.
+
 - Remove the unused compositional oracle from evaluation reports and metrics.
   Keep reporting WER for the best individual n-best candidate.
 

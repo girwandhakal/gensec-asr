@@ -49,8 +49,9 @@ always rerun, so a dataset that has grown since the last run is picked up
 rather than cached.
 
 After more audio arrives, resubmit the same job. Stage 4 fingerprints the
-processed examples and training settings, so changed data retrains the model
-and regenerates predictions even when the number of rows is unchanged.
+processed examples, training settings, and partition membership. Changes to
+training or validation invalidate the model checkpoint. Predictions also
+depend on the test partition and inference settings.
 
 ## Layout
 
@@ -277,9 +278,10 @@ by LT/TD; the 10% validation split is sampled by child within group and corpus.
 Training, validation, and testing use different canonical child IDs. The
 splitter checks that no child or source transcript crosses a boundary.
 
-`methodology_version: child_split_v5_alignment_raw` prevents reuse of checkpoints
-and predictions from the earlier protocol. Earlier evaluation results are
-historical and must be rerun with the revised dataset and model selection.
+Stage 4 writes `train_split.csv`, `validation_split.csv`, and `test_split.csv`
+under `data/splits/`. The training CSV contains the rows used for optimization.
+Older correction checkpoints and predictions lack partition fingerprints and
+are rebuilt on the next full run. The Whisper cache is reusable.
 
 ## What this does not do
 
