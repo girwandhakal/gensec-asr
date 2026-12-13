@@ -58,13 +58,12 @@ def concentration(counter: Counter) -> str:
 def main(config: dict | None = None) -> None:
     config = config or load_config()
 
-    mode = config["inference_modes"][0]
-    source = predictions_path(config, mode)
+    source = predictions_path(config)
     if not source.is_file():
         raise SystemExit(f"Missing predictions: {source}")
 
     rows = read_prediction_rows(source)
-    print(f"Utterances: {len(rows):,} ({mode})\n")
+    print(f"Utterances: {len(rows):,}\n")
 
     substitutions, deletions, insertions = tally(
         (row["truth"], row["prediction"]) for row in rows

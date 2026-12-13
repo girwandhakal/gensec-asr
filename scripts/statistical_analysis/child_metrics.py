@@ -44,7 +44,7 @@ def provenance(config, predictions):
     settings = config["analysis"]
     return {
         "version": VERSION,
-        "mode": config["inference_modes"][0],
+        "mode": "zero_shot",
         "seed": config["seed"],
         "iterations": settings["bootstrap_iterations"],
         "alpha": settings["alpha"],

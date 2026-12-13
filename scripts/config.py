@@ -12,10 +12,13 @@ from pathlib import Path
 import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+ZERO_SHOT = "zero_shot"
+GENSEC_SYSTEM = f"gensec_{ZERO_SHOT}"
 
 
 def analysis_settings(config: dict) -> dict:
     settings = dict(config.get("analysis", {}))
+    settings.pop("reference_group", None)  # Retired from archived configs.
     if "bootstrap_iterations" in config:
         legacy = config.pop("bootstrap_iterations")
         if settings.setdefault("bootstrap_iterations", legacy) != legacy:
@@ -26,7 +29,6 @@ def analysis_settings(config: dict) -> dict:
         "bootstrap_iterations",
         "permutation_iterations",
         "sensitivity_thresholds",
-        "reference_group",
     }
     if not required.issubset(settings):
         baseline = PROJECT_ROOT / "configs" / "baseline.yaml"
@@ -43,8 +45,8 @@ def analysis_settings(config: dict) -> dict:
             raise ValueError("Analysis counts and thresholds must be positive integers")
     if len(set(thresholds)) != len(thresholds) or settings["min_utterances"] not in thresholds:
         raise ValueError("Use unique sensitivity thresholds including min_utterances")
-    if not 0 < settings["alpha"] < 1 or settings["reference_group"] != "TD":
-        raise ValueError("Expected 0 < alpha < 1 and TD reference")
+    if not 0 < settings["alpha"] < 1:
+        raise ValueError("Expected 0 < alpha < 1")
     return settings
 
 
@@ -110,9 +112,8 @@ def transcript_id(utterance_id: str) -> str:
     return utterance_id.split("_")[0]
 
 
-def predictions_path(config: dict, mode: str) -> Path:
-    """Where one inference mode's raw predictions live."""
-    return config["predictions_dir"] / f"test_predictions_{mode}.csv"
+def predictions_path(config: dict) -> Path:
+    return config["predictions_dir"] / f"test_predictions_{ZERO_SHOT}.csv"
 
 
 if __name__ == "__main__":

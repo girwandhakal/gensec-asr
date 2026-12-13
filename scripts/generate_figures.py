@@ -22,11 +22,10 @@ def main(config: dict | None = None) -> None:
     config = config or load_config()
     metrics_path = config["results_dir"] / "metrics.json"
     metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
-    mode = config["inference_modes"][0]
     model_label = config.get("model_display_name", "Whisper + FLAN-T5")
-    length_rows = figure_4_wer_by_reference_length.figure_rows(metrics, mode)
-    error_rows = figure_5_word_errors_by_type.error_type_rows(metrics, mode, model_label)
-    corpus_rows = figure_6_wer_change_by_corpus.corpus_rows(metrics, mode)
+    length_rows = figure_4_wer_by_reference_length.figure_rows(metrics)
+    error_rows = figure_5_word_errors_by_type.error_type_rows(metrics, model_label)
+    corpus_rows = figure_6_wer_change_by_corpus.corpus_rows(metrics)
 
     figure_1_pipeline_overview.render(config)
     figure_2_dataset_selection_flow.render(config)

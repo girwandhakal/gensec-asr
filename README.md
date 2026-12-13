@@ -198,17 +198,7 @@ evaluations without improvement. The checkpoint with the lowest validation loss
 is used for inference. Set the epoch ceiling with `num_train_epochs` in
 `configs/baseline.yaml`; changing it invalidates cached training and predictions.
 
-To turn on in-context learning, change one line:
-
-```yaml
-inference_modes: [zero_shot, one_shot, few_shot]
-```
-
-For a quick smoke test, cap the audio:
-
-```yaml
-asr_limit: 200
-```
+FLAN-T5 inference uses the utterance's hypotheses with no in-context examples.
 
 ## Outputs
 
@@ -248,8 +238,7 @@ of older results. Existing `anova_*` files describe the historical mixed model.
 Use `python scripts/run_analysis.py` in place of the retired `per_child_wer.py`
 and `run_anova.py` commands. Read the new `statistical_*` files for current
 inference. Run `python scripts/analyze_errors.py` for a separate word-level
-error diagnostic. The optional `update_results_document` setting
-writes the statistical summary to RESULTS.md only when enabled.
+error diagnostic.
 
 Stage 5 scores all test children and writes `analysis/child_error_totals.csv`.
 Its paired bootstrap samples whole children with replacement and pools their
@@ -339,9 +328,8 @@ The methodology version and processed-data fingerprint invalidate stale training
 and prediction caches. Existing published counts/results describe the earlier
 pipeline; regenerate downstream datasets and results before reporting new ones.
 Audio files and existing decoding of eligible clips can be reused.
-`RESULTS.md` identifies the previous run as historical until a complete new
-pipeline run produces current metrics and replaces it. Stage 6 determines
-shared corpora from eligible test children at each threshold.
+Consult `evaluation_history/` for archived runs. Stage 6 determines shared
+corpora from eligible test children at each threshold.
 
 ## Publication figures
 

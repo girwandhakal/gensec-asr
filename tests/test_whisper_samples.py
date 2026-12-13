@@ -142,7 +142,7 @@ class WhisperSamplesTests(unittest.TestCase):
                       whisper_samples_path=path / "samples.json",
                       metadata_path=path / "metadata.json",
                       reference_map_path=path / "references.json", media_dir=path,
-                      min_hypotheses=1, asr_limit=None, asr_model_id="fixture", seed=42,
+                      min_hypotheses=1, asr_model_id="fixture", seed=42,
                       sample_rate=16000, min_clip_seconds=0.1, max_clip_seconds=30,
                       asr_batch_size=2, asr_save_every=2, asr_sample_pool_size=10)
         config["metadata_path"].write_text(json.dumps({uid: {"audio_path": uid + ".mp3"}

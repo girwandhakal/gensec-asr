@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import clip_seconds, load_config, predictions_path
+from config import GENSEC_SYSTEM, clip_seconds, load_config, predictions_path
 from reference_io import read_prediction_rows
 from statistical_analysis import child_metrics
 from statistical_analysis.bootstrap import bootstrap_pooled_wer, format_pooled
@@ -188,8 +188,7 @@ def candidates(nbest: dict, utterance_id: str) -> list[str]:
 
 def collect_systems(config: dict, nbest: dict) -> dict[str, list[tuple[str, str, str]]]:
     """Build (id, truth, prediction) triples for each system, on the same utterances."""
-    mode = config["inference_modes"][0]
-    rows = read_prediction_rows(predictions_path(config, mode))
+    rows = read_prediction_rows(predictions_path(config))
     for row in rows:
         uid = row["id"]
         if not isinstance(nbest.get(uid, {}).get("1best_text"), str) or row["prediction"] is None:
@@ -197,7 +196,7 @@ def collect_systems(config: dict, nbest: dict) -> dict[str, list[tuple[str, str,
 
     systems = {
         "whisper_1best": [(row["id"], row["truth"], nbest[row["id"]]["1best_text"]) for row in rows],
-        f"gensec_{mode}": [(row["id"], row["truth"], row["prediction"]) for row in rows],
+        GENSEC_SYSTEM: [(row["id"], row["truth"], row["prediction"]) for row in rows],
     }
 
     # The ceiling. Without it a WER reduction has no scale: 4% of a reachable
@@ -289,9 +288,9 @@ def corpus_metrics(systems: dict, metadata: dict) -> list[dict]:
 def main(config: dict | None = None) -> None:
     config = config or load_config()
 
-    mode = config["inference_modes"][0]
-    if not predictions_path(config, mode).is_file():
-        raise SystemExit(f"Missing predictions: {predictions_path(config, mode)}")
+    predictions = predictions_path(config)
+    if not predictions.is_file():
+        raise SystemExit(f"Missing predictions: {predictions}")
 
     nbest = json.loads(config["nbest_path"].read_text(encoding="utf-8"))
     systems = {
@@ -306,9 +305,9 @@ def main(config: dict | None = None) -> None:
     )
     metadata = json.loads(config["metadata_path"].read_text(encoding="utf-8"))
     children = child_metrics.aggregate_child_errors(
-        systems["whisper_1best"], systems[f"gensec_{mode}"], metadata
+        systems["whisper_1best"], systems[GENSEC_SYSTEM], metadata
     )
-    for prefix, system in (("whisper", "whisper_1best"), ("gensec", f"gensec_{mode}")):
+    for prefix, system in (("whisper", "whisper_1best"), ("gensec", GENSEC_SYSTEM)):
         if (
             children.n_utterances.sum() != results[system]["utterances"]
             or children.ref_words.sum() != results[system]["reference_words"]
@@ -329,9 +328,9 @@ def main(config: dict | None = None) -> None:
         "confidence": 1 - settings["alpha"],
         "seed": config["seed"],
         "interval": "percentile-linear",
-        "systems": ["whisper_1best", f"gensec_{mode}"],
+        "systems": ["whisper_1best", GENSEC_SYSTEM],
     }
-    scoring = child_metrics.provenance(config, predictions_path(config, mode))
+    scoring = child_metrics.provenance(config, predictions)
 
     lines = [
         "GenSEC evaluation",

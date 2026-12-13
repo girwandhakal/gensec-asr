@@ -3,19 +3,20 @@
 import math
 from pathlib import Path
 
+from config import GENSEC_SYSTEM
+
 from .style import PLOT_STYLE
 
 
-def figure_rows(metrics: dict, mode: str) -> list[dict]:
+def figure_rows(metrics: dict) -> list[dict]:
     """Validate the two systems before putting them on the same plot."""
     if "by_reference_length" not in metrics:
         raise ValueError("Reference-length metrics are missing; rerun scripts/evaluate.py first.")
 
-    corrected_name = f"gensec_{mode}"
     rows = []
     for bucket in metrics["by_reference_length"]:
         baseline = bucket["systems"]["whisper_1best"]
-        corrected = bucket["systems"][corrected_name]
+        corrected = bucket["systems"][GENSEC_SYSTEM]
         if (baseline["utterances"], baseline["reference_words"]) != (
             corrected["utterances"], corrected["reference_words"]
         ):
@@ -38,7 +39,7 @@ def figure_rows(metrics: dict, mode: str) -> list[dict]:
     if not rows:
         raise ValueError("No evaluated utterances are available for the figure.")
 
-    for name in ("whisper_1best", corrected_name):
+    for name in ("whisper_1best", GENSEC_SYSTEM):
         if sum(row["utterances"] for row in rows) != metrics[name]["utterances"]:
             raise ValueError(f"Reference-length counts do not cover all {name} utterances")
 

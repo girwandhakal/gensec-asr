@@ -60,8 +60,6 @@ def stage(number: int, name: str):
 
 def main() -> None:
     config = load_config()
-    config["update_results_document"] = True
-
     if not config["media_dir"].is_dir():
         raise SystemExit(f"Media directory not found: {config['media_dir']}")
     print(f"Media:  {config['media_dir']}")

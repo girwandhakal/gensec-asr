@@ -24,7 +24,7 @@ class IntegrationTests(unittest.TestCase):
                 metadata_path=root / "metadata.json",
                 nbest_path=root / "nbest.json",
                 config_path=root / "configs/test.yaml",
-                update_results_document=False,
+                update_results_document=True,
             )
             cfg["analysis"].update(bootstrap_iterations=100, permutation_iterations=20)
             rows, meta, nbest = ["id,truth,prediction"], {}, {}
@@ -40,7 +40,7 @@ class IntegrationTests(unittest.TestCase):
                     nbest[uid] = {"1best_text": "oops"}
             cfg["metadata_path"].write_text(json.dumps(meta))
             cfg["nbest_path"].write_text(json.dumps(nbest))
-            evaluate.predictions_path(cfg, cfg["inference_modes"][0]).write_text("\n".join(rows))
+            evaluate.predictions_path(cfg).write_text("\n".join(rows))
             evaluate.main(cfg)
             report = (root / "wer_report.txt").read_text(encoding="utf-8")
             worst = report.split("Worst utterances - gensec_zero_shot\n")[1].split("\n\n")[0]

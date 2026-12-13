@@ -34,7 +34,7 @@ from transformers import (
 )
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import load_config, predictions_path, transcript_id
+from config import ZERO_SHOT, load_config, predictions_path, transcript_id
 from text import collapse_whitespace
 
 INSTRUCTION = """You are correcting ASR output.
@@ -60,45 +60,15 @@ def build_nbest_prompt(hypotheses: list[str]) -> str:
     return f"{INSTRUCTION}\n\n{hypotheses_block(hypotheses)}"
 
 
-def build_icl_prompt(hypotheses, demonstrations, tokenizer, config):
-    """Prompt with in-context examples, trimmed to fit the token budget.
-
-    Demonstrations go first because they are the cheapest thing to lose; only
-    once they are all gone do we start dropping hypotheses.
-    """
-    demos = list(demonstrations)
-    hyps = list(hypotheses)
-
-    def render() -> str:
-        # With no demonstrations this has to match the fine-tuning prompt
-        # exactly. It used to append a trailing "Corrected:" the fine-tune
-        # never saw, which put zero-shot inference off-distribution and made
-        # the model echo the hypothesis list back instead of correcting it.
-        if not demos:
-            return build_nbest_prompt(hyps)
-
-        blocks = [INSTRUCTION]
-        for demo in demos:
-            demo_hyps = demo["input"][:config["icl_demo_hypotheses"]]
-            blocks.append(f"{hypotheses_block(demo_hyps)}\nCorrected: {demo['output']}")
-        blocks.append(f"{hypotheses_block(hyps)}\nCorrected:")
-        return "\n\n".join(blocks)
-
-    def token_count(text: str) -> int:
-        return len(tokenizer(text, add_special_tokens=True)["input_ids"])
-
-    prompt = render()
-    tokens = token_count(prompt)
-    while tokens > config["max_source_length"] and demos:
-        demos.pop()
-        prompt = render()
-        tokens = token_count(prompt)
-    while tokens > config["max_source_length"] and len(hyps) > config["min_hypotheses"]:
-        hyps.pop()
-        prompt = render()
-        tokens = token_count(prompt)
-
-    return prompt, len(demos), len(hyps), tokens
+def build_inference_prompt(hypotheses, tokenizer, config):
+    """Fit the training prompt format by dropping trailing candidates as needed."""
+    retained = len(hypotheses)
+    while True:
+        prompt = build_nbest_prompt(hypotheses[:retained])
+        tokens = len(tokenizer(prompt, add_special_tokens=True)["input_ids"])
+        if tokens <= config["max_source_length"] or retained <= config["min_hypotheses"]:
+            return prompt, retained, tokens
+        retained -= 1
 
 
 def load_examples(config: dict) -> pd.DataFrame:
@@ -304,17 +274,6 @@ def fine_tune(train_frame: pd.DataFrame, tokenizer, config, metadata):
     return model
 
 
-def pick_demonstrations(mode: str, utterance_id: str, pool: list[dict], config: dict) -> list[dict]:
-    """Sample in-context examples, deterministically per test utterance."""
-    if mode == "zero_shot":
-        return []
-
-    count = 1 if mode == "one_shot" else config["few_shot_examples"]
-    rng = random.Random(f"{mode}:{utterance_id}")
-    candidates = [example for example in pool if example["id"] != utterance_id]
-    return rng.sample(candidates, min(count, len(candidates)))
-
-
 def hypothesis_length_cap(batch: list[dict], tokenizer, config: dict) -> int:
     """Bounding output tokens based strictly on the longest hypothesis in the batch.
 
@@ -336,14 +295,9 @@ def hypothesis_length_cap(batch: list[dict], tokenizer, config: dict) -> int:
     return min(max(headroom, cap), config["max_target_length"])
 
 
-def run_inference(model, tokenizer, train_frame, test_frame, mode, config) -> None:
+def run_inference(model, tokenizer, test_frame, config) -> None:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model.to(device).eval()
-
-    pool = train_frame.to_dict("records")
-
-
-
 
     # Batch examples of similar hypothesis length together. The cap below is
     # one number for the whole batch, so grouping similar-length inputs prevents
@@ -364,17 +318,12 @@ def run_inference(model, tokenizer, train_frame, test_frame, mode, config) -> No
     for start in range(0, len(tests), batch_size):
         batch = tests[start:start + batch_size]
         built = [
-            build_icl_prompt(
-                example["input"],
-                pick_demonstrations(mode, example["id"], pool, config),
-                tokenizer,
-                config,
-            )
+            build_inference_prompt(example["input"], tokenizer, config)
             for example in batch
         ]
 
         inputs = tokenizer(
-            [prompt for prompt, _, _, _ in built],
+            [prompt for prompt, _, _ in built],
             return_tensors="pt",
             padding=True,
             truncation=True,
@@ -398,7 +347,7 @@ def run_inference(model, tokenizer, train_frame, test_frame, mode, config) -> No
             )
         predictions = tokenizer.batch_decode(generated, skip_special_tokens=True)
 
-        for example, (_, demos, hyps, tokens), prediction in zip(
+        for example, (_, hyps, tokens), prediction in zip(
             batch, built, predictions, strict=True
         ):
             cleaned_pred = collapse_whitespace(prediction)
@@ -409,16 +358,16 @@ def run_inference(model, tokenizer, train_frame, test_frame, mode, config) -> No
                 "input": " | ".join(example["input"]),
                 "one_best": one_best,
                 "input_token_count": tokens,
-                "retained_icl_examples": demos,
+                "retained_icl_examples": 0,  # Preserve the prediction CSV schema.
                 "retained_input_hypotheses": hyps,
                 "truth": example["output"],
                 "prediction": cleaned_pred,
             })
 
         if start % (batch_size * 20) == 0:
-            print(f"  [{mode}] {min(start + len(batch), len(tests)):,}/{len(tests):,}")
+            print(f"  [{ZERO_SHOT}] {min(start + len(batch), len(tests)):,}/{len(tests):,}")
 
-    output_path = predictions_path(config, mode)
+    output_path = predictions_path(config)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(output_path, index=False)
     print(f"Wrote {output_path}")
@@ -441,8 +390,6 @@ INFERENCE_SIGNATURE_KEYS = (
     "generation_length_slack",
     "generation_token_headroom",
     "generation_batch_size",
-    "few_shot_examples",
-    "icl_demo_hypotheses",
 )
 
 
@@ -469,28 +416,35 @@ def training_signature(config: dict) -> str:
     return json.dumps(payload, sort_keys=True, default=str)
 
 
-def inference_signature(config: dict, mode: str, train_rows: int, test_rows: int) -> str:
+def inference_signature(config: dict, train_rows: int, test_rows: int) -> dict:
     """A stable description of everything the predictions depend on."""
     payload = {key: config[key] for key in INFERENCE_SIGNATURE_KEYS if key in config}
-    payload["mode"] = mode
+    payload["mode"] = ZERO_SHOT
     payload["training_signature"] = training_signature(config)
     payload["prediction_format"] = "raw_model_output_v2"
     payload["train_rows"] = train_rows
     payload["test_rows"] = test_rows
-    return json.dumps(payload, sort_keys=True, default=str)
+    return payload
 
 
-def signature_path(config: dict, mode: str) -> Path:
-    return predictions_path(config, mode).with_suffix(".signature.json")
+def signature_path(config: dict) -> Path:
+    return predictions_path(config).with_suffix(".signature.json")
 
 
-def predictions_are_current(config: dict, mode: str, train_rows: int, test_rows: int) -> bool:
-    path, stamp = predictions_path(config, mode), signature_path(config, mode)
+def predictions_are_current(config: dict, train_rows: int, test_rows: int) -> bool:
+    path, stamp = predictions_path(config), signature_path(config)
     if not path.is_file() or not stamp.is_file():
         return False
-    return stamp.read_text(encoding="utf-8") == inference_signature(
-        config, mode, train_rows, test_rows
-    )
+    try:
+        saved = json.loads(stamp.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return False
+    if not isinstance(saved, dict):
+        return False
+    # Older zero-shot signatures included these unused settings.
+    saved.pop("few_shot_examples", None)
+    saved.pop("icl_demo_hypotheses", None)
+    return saved == inference_signature(config, train_rows, test_rows)
 
 
 def main(config: dict | None = None) -> None:
@@ -511,13 +465,8 @@ def main(config: dict | None = None) -> None:
     examples = load_examples(config)
     train_frame, test_frame = make_splits(examples, config, metadata)
 
-    modes = list(config["inference_modes"])
-    if all(
-        predictions_are_current(config, mode, len(train_frame), len(test_frame))
-        for mode in modes
-    ):
-        for mode in modes:
-            print(f"Using existing predictions: {predictions_path(config, mode)}")
+    if predictions_are_current(config, len(train_frame), len(test_frame)):
+        print(f"Using existing predictions: {predictions_path(config)}")
         return
 
     tokenizer = AutoTokenizer.from_pretrained(config["gensec_model_id"])
@@ -534,8 +483,6 @@ def main(config: dict | None = None) -> None:
     # was trained on and retrain whenever the current split doesn't match it.
     final_checkpoint = config["work_dir"] / "final_checkpoint"
     stamp_path = final_checkpoint / "train_rows.txt"
-    # Not `signature_path`: that is the module-level function for the per-mode
-    # predictions stamp, and binding it here shadows it for the rest of main().
     training_signature_path = final_checkpoint / "training_signature.txt"
     stamp = stamp_path.read_text(encoding="utf-8").strip() if stamp_path.is_file() else None
     signature = (
@@ -564,16 +511,12 @@ def main(config: dict | None = None) -> None:
             )
         model = fine_tune(train_frame, tokenizer, config, metadata)
 
-    for mode in modes:
-        if predictions_are_current(config, mode, len(train_frame), len(test_frame)):
-            print(f"===== inference: {mode} (already current, skipping) =====")
-            continue
-        print(f"===== inference: {mode} =====")
-        run_inference(model, tokenizer, train_frame, test_frame, mode, config)
-        signature_path(config, mode).write_text(
-            inference_signature(config, mode, len(train_frame), len(test_frame)),
-            encoding="utf-8",
-        )
+    print(f"===== inference: {ZERO_SHOT} =====")
+    run_inference(model, tokenizer, test_frame, config)
+    signature_path(config).write_text(
+        json.dumps(inference_signature(config, len(train_frame), len(test_frame)), sort_keys=True),
+        encoding="utf-8",
+    )
 
 
 if __name__ == "__main__":

@@ -59,7 +59,7 @@ class FigureTests(unittest.TestCase):
             stale_histogram.write_bytes(b"old")
             stale_counts.write_text("{}", encoding="utf-8")
             config = dict(results_dir=root, figure_dir=figure_dir,
-                          inference_modes=["zero_shot"], nbest_path=root / "nbest.json",
+                          nbest_path=root / "nbest.json",
                           whisper_samples_path=root / "samples.json", asr_sample_pool_size=10)
             with (
                 patch.object(reference_length, "save_reference_length_figure") as reference,
@@ -105,12 +105,12 @@ class FigureTests(unittest.TestCase):
         }
 
     def test_pooled_scores_empty_buckets_and_wer_over_100(self):
-        rows = reference_length.figure_rows(self.metrics(), "zero_shot")
+        rows = reference_length.figure_rows(self.metrics())
         self.assertEqual([row["utterances"] for row in rows], [1, 2])
         self.assertEqual(rows[0]["corrected"], 300)
         self.assertEqual(rows[1]["whisper"], 12.5)
 
-        corpora = corpus_change.corpus_rows(self.metrics(), "zero_shot")
+        corpora = corpus_change.corpus_rows(self.metrics())
         self.assertEqual([row["corpus"] for row in corpora], ["B", "A"])
         self.assertEqual(corpora[0]["children"], 1)
         self.assertEqual(corpora[0]["utterances"], 2)
@@ -121,29 +121,29 @@ class FigureTests(unittest.TestCase):
         metrics = self.metrics()
         metrics["by_reference_length"][0]["systems"]["gensec_zero_shot"]["reference_words"] += 1
         with self.assertRaisesRegex(ValueError, "different reference counts"):
-            reference_length.figure_rows(metrics, "zero_shot")
+            reference_length.figure_rows(metrics)
 
         metrics = self.metrics()
         metrics["gensec_zero_shot"]["reference_words"] += 1
         with self.assertRaisesRegex(ValueError, "different reference counts"):
-            error_types.error_type_rows(metrics, "zero_shot")
+            error_types.error_type_rows(metrics)
 
         metrics = self.metrics()
         metrics["gensec_zero_shot"]["insertions"] += 1
         with self.assertRaisesRegex(ValueError, "do not sum"):
-            error_types.error_type_rows(metrics, "zero_shot")
+            error_types.error_type_rows(metrics)
 
     def test_missing_or_incomplete_metrics_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "rerun scripts/evaluate.py"):
-            reference_length.figure_rows({}, "zero_shot")
+            reference_length.figure_rows({})
 
         metrics = self.metrics()
         metrics["whisper_1best"]["utterances"] += 1
         with self.assertRaisesRegex(ValueError, "do not cover all"):
-            reference_length.figure_rows(metrics, "zero_shot")
+            reference_length.figure_rows(metrics)
 
         with self.assertRaisesRegex(ValueError, "Corpus counts do not cover"):
-            corpus_change.corpus_rows(metrics, "zero_shot")
+            corpus_change.corpus_rows(metrics)
 
     def test_runner_renders_all_figures_and_writes_sample_reports(self):
         from PIL import Image
@@ -162,7 +162,6 @@ class FigureTests(unittest.TestCase):
                 "data_dir": root,
                 "results_dir": root,
                 "figure_dir": root / "figure",
-                "inference_modes": ["zero_shot"],
                 "nbest_path": root / "nbest.json",
                 "whisper_samples_path": root / "samples.json",
                 "asr_sample_pool_size": 10,

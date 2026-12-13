@@ -2,14 +2,16 @@
 
 from pathlib import Path
 
+from config import GENSEC_SYSTEM
+
 from .style import PLOT_STYLE
 
 
-def error_type_rows(metrics: dict, mode: str, model_label: str = "Whisper + FLAN-T5") -> list[dict]:
+def error_type_rows(metrics: dict, model_label: str = "Whisper + FLAN-T5") -> list[dict]:
     """Check the stacked counts against the totals reported by evaluation."""
     rows = []
     for name, label in (
-        ("whisper_1best", "Whisper"), (f"gensec_{mode}", model_label)
+        ("whisper_1best", "Whisper"), (GENSEC_SYSTEM, model_label)
     ):
         result = metrics[name]
         counts = [result[key] for key in ("substitutions", "deletions", "insertions")]
@@ -20,7 +22,7 @@ def error_type_rows(metrics: dict, mode: str, model_label: str = "Whisper + FLAN
 
         rows.append({"label": label, "counts": counts, "total": result["total_errors"]})
 
-    baseline, corrected = metrics["whisper_1best"], metrics[f"gensec_{mode}"]
+    baseline, corrected = metrics["whisper_1best"], metrics[GENSEC_SYSTEM]
     if (baseline["utterances"], baseline["reference_words"]) != (
         corrected["utterances"], corrected["reference_words"]
     ):

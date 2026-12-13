@@ -3,10 +3,12 @@
 import math
 from pathlib import Path
 
+from config import GENSEC_SYSTEM
+
 from .style import PLOT_STYLE
 
 
-def corpus_rows(metrics: dict, mode: str) -> list[dict]:
+def corpus_rows(metrics: dict) -> list[dict]:
     """Order corpora by absolute improvement, with all test utterances included."""
     if not metrics.get("by_corpus"):
         raise ValueError("Corpus metrics are missing; rerun scripts/evaluate.py first.")
@@ -14,7 +16,7 @@ def corpus_rows(metrics: dict, mode: str) -> list[dict]:
     rows = []
     for corpus in metrics["by_corpus"]:
         baseline = corpus["systems"]["whisper_1best"]
-        corrected = corpus["systems"][f"gensec_{mode}"]
+        corrected = corpus["systems"][GENSEC_SYSTEM]
         if (baseline["utterances"], baseline["reference_words"]) != (
             corrected["utterances"], corrected["reference_words"]
         ):

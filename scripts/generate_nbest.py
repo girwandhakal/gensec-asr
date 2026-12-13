@@ -283,8 +283,6 @@ def generate_nbest(config: dict) -> None:
               "only future decoding can record the original sampling pool")
     if removed:
         print(f"Ignoring {removed:,} cached clips outside finalized audio/reference pairs")
-    if config["asr_limit"]:
-        clips = clips[:config["asr_limit"]]
     for clip in clips:
         uid = clip.stem
         if uid in results or uid not in samples:

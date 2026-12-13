@@ -152,7 +152,3 @@ def write_analysis_metrics(output, frame, results):
     (output / "statistical_report.txt").write_text(report, encoding="utf-8")
     (output / "statistical_metrics.json").write_text(metrics, encoding="utf-8")
     return report
-
-
-def render_results_markdown(report):
-    return "# GenSEC evaluation\n\n~~~text\n" + report + "~~~\n"

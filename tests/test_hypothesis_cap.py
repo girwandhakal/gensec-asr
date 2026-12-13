@@ -1,7 +1,9 @@
 """Tests for hypothesis_length_cap and inference signature tracking."""
 
 import ast
+import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,6 +72,44 @@ class HypothesisCapTests(unittest.TestCase):
         keys = [elt.value for elt in assign.value.elts]
         self.assertIn("generation_length_slack", keys)
         self.assertIn("generation_token_headroom", keys)
+
+    def test_zero_shot_prompt_keeps_highest_ranked_candidates(self):
+        prompt = load_function(
+            ROOT / "scripts/train.py", "build_inference_prompt",
+            {"build_nbest_prompt": " ".join},
+        )
+        self.assertEqual(
+            prompt(["first", "second", "third"], self.tokenizer,
+                   {"max_source_length": 2, "min_hypotheses": 1}),
+            ("first second", 2, 2),
+        )
+
+    def test_zero_shot_cache_ignores_retired_demo_settings(self):
+        with TemporaryDirectory() as directory:
+            predictions = Path(directory) / "test_predictions_zero_shot.csv"
+            predictions.touch()
+            stamp = predictions.with_suffix(".signature.json")
+            current = {"mode": "zero_shot", "generation_batch_size": 4}
+            is_current = load_function(
+                ROOT / "scripts/train.py", "predictions_are_current",
+                {
+                    "json": json,
+                    "ZERO_SHOT": "zero_shot",
+                    "predictions_path": lambda config: predictions,
+                    "signature_path": lambda config: stamp,
+                    "inference_signature": lambda config, train_rows, test_rows: current,
+                },
+            )
+            legacy = dict(current, few_shot_examples=5, icl_demo_hypotheses=3)
+            for payload, expected in (
+                (current, True),
+                (legacy, True),
+                (dict(legacy, mode="few_shot"), False),
+                (dict(legacy, generation_batch_size=8), False),
+            ):
+                with self.subTest(payload=payload):
+                    stamp.write_text(json.dumps(payload), encoding="utf-8")
+                    self.assertEqual(is_current({}, 1, 1), expected)
 
 
 if __name__ == "__main__":

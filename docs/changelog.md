@@ -1,6 +1,18 @@
 # Changelog
 
+## 2026-12-13
+
+- Use only zero-shot FLAN-T5 inference and remove in-context demonstration
+  settings. Drop the fixed analysis reference-group setting and retain the
+  existing LT-minus-TD contrast.
+
+- Remove `asr_limit`, which capped the clips queued for Whisper but could
+  still pass a full cached dataset to downstream stages.
+
 ## 2026-12-12
+
+- Stop generating the root-level results summary. The statistical reports and
+  tables under `evaluation_results/` contain the run results.
 
 - Retire the duplicate Stage 6 launchers in favor of `scripts/run_analysis.py`.
   Rank the worst utterances only when rendering the WER report and remove the

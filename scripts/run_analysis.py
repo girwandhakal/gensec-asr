@@ -68,15 +68,12 @@ def analyze(frame, metrics, config):
 
 def main(config=None):
     config = config or load_config()
-    predictions = predictions_path(config, config["inference_modes"][0])
+    predictions = predictions_path(config)
     frame, metrics = child_metrics.load_totals(config, predictions)
     eligible, results = analyze(frame, metrics, config)
     output = config["results_dir"] / "analysis"
     text = report.write_analysis_metrics(output, eligible, results)
     print(text)
-    if config.get("update_results_document"):
-        document = config["config_path"].parent.parent / "RESULTS.md"
-        document.write_text(report.render_results_markdown(text), encoding="utf-8")
 
 
 if __name__ == "__main__":

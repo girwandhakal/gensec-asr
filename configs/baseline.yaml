@@ -28,7 +28,6 @@ asr_batch_size: 4  # Sampling batch size
 asr_tokens_per_second: 8
 asr_token_margin: 16  # Token floor and headroom
 asr_save_every: 500  # Checkpoint interval
-asr_limit: null  # Optional smoke-test limit
 
 # Dataset construction
 max_hypotheses: 5  # Maximum distinct hypotheses
@@ -56,9 +55,6 @@ generation_token_headroom: 4  # Empirical additive token headroom (99.3% train c
 # Child splits stratified by LT/TD
 test_size: 0.2
 eval_size: 0.10  # Validation fraction of children, stratified by group and corpus
-inference_modes: [zero_shot]  # Options: zero_shot, one_shot, few_shot
-few_shot_examples: 5
-icl_demo_hypotheses: 3  # Hypotheses per demonstration
 
 analysis:
   alpha: 0.05
@@ -66,7 +62,6 @@ analysis:
   sensitivity_thresholds: [1, 5, 10]
   bootstrap_iterations: 10000
   permutation_iterations: 20000
-  reference_group: TD
 
 data_dir: data
 work_dir: work_directory
