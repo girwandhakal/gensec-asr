@@ -7,13 +7,10 @@ system                             WER     exact        S        D        I
 whisper_1best                  40.52%    18.55%   18,906    7,696    5,318
 gensec_zero_shot               34.41%    31.89%   15,766    6,002    5,340
 oracle_nbest                   33.51%    24.04%   16,076    6,800    3,522
-oracle_compositional           27.61%     0.00%        0   21,751        0
 
 gensec_zero_shot vs whisper_1best: +15.08% relative WER reduction (better)
 
 oracle_nbest vs whisper_1best: +17.30% relative WER reduction (better)
-
-oracle_compositional vs whisper_1best: +31.86% relative WER reduction (better)
 
 Paired child-cluster bootstrap (10,000 draws, 95.0% percentile intervals)
 overall: 102 children, 14918 utterances

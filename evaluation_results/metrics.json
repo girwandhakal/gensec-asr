@@ -29,16 +29,6 @@
     "wer": 0.3351233321907809,
     "exact_match_rate": 0.24038074808955623
   },
-  "oracle_compositional": {
-    "substitutions": 0,
-    "deletions": 21751,
-    "insertions": 0,
-    "reference_words": 78771,
-    "utterances": 14918,
-    "total_errors": 21751,
-    "wer": 0.27612954005915885,
-    "exact_match_rate": 0.0
-  },
   "by_reference_length": [
     {
       "label": "1 word",
@@ -549,13 +539,13 @@
     "iterations": 10000,
     "alpha": 0.05,
     "fingerprints": {
-      "predictions": "1942595dd3f82195c0e375dd355d464dbad2eb8f0821d114d0961d54c545bf13",
+      "predictions": "0f673f58205048af5d5a6b8be6e3c4e181cdbca5494e7f616a3092daf4a9ae1e",
       "metadata": "148bb0e159861dc3aebca3e018cfa9f0d668f3474f56a3344bf47e13b3ee95f9",
       "candidates": "8fc3b1e198e567229996207b2a93b6f8492c211994a510c2ba2286df1925c6ae",
-      "evaluate.py": "64f274a46cdaf4bc761681347f0510e618440c1ad3001b50bf95cb336e32f34e",
+      "evaluate.py": "8d7f4029236ed2d038ca2993651541188b9187fc912a31a7161cd658e6c70b7c",
       "text.py": "c015992cdf20175bf9a706fedfac37649c6a4ecbf8fe593f150e553070596678",
       "reference_io.py": "75ada68db98a4a9be5c019a0daf2abe04fbc71fa060e82a5f6bbd106f8711d44",
-      "statistical_analysis/child_metrics.py": "d9c14a8451ba3d5700eaf7ea15dee8f78a9e0cac7033cb0cbe52dcef418c9043",
+      "statistical_analysis/child_metrics.py": "ecc42dadbbb5e0fef0dbcb17bf6bcce48838e0561324f719ff87cd0f91e202ab",
       "statistical_analysis/bootstrap.py": "63cedf91236b434fa4d22571d68ecbc08ccd04693f880daf666f8e1b63b04bd5"
     }
   },

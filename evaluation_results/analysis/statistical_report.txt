@@ -70,5 +70,5 @@ Small cells limit precision. Group associations do not establish causation or eq
 These analyses were chosen after inspecting results.
 
 Method paired-child-v1, seed 42, mode zero_shot
-Settings {'alpha': 0.05, 'min_utterances': 5, 'sensitivity_thresholds': [1, 5, 10], 'bootstrap_iterations': 10000, 'permutation_iterations': 20000, 'reference_group': 'TD'}
+Settings {'alpha': 0.05, 'min_utterances': 5, 'sensitivity_thresholds': [1, 5, 10], 'bootstrap_iterations': 10000, 'permutation_iterations': 20000}
 Versions {'numpy': '1.26.4', 'scipy': '1.14.1', 'statsmodels': '0.14.4', 'pandas': '2.2.2'}
