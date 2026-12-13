@@ -43,6 +43,11 @@ class IntegrationTests(unittest.TestCase):
             evaluate.predictions_path(cfg).write_text("\n".join(rows))
             evaluate.main(cfg)
             report = (root / "wer_report.txt").read_text(encoding="utf-8")
+            metrics = json.loads((root / "metrics.json").read_text())
+            self.assertIn("oracle_nbest", report)
+            self.assertIn("oracle_nbest", metrics)
+            self.assertNotIn("oracle_compositional", report)
+            self.assertNotIn("oracle_compositional", metrics)
             worst = report.split("Worst utterances - gensec_zero_shot\n")[1].split("\n\n")[0]
             ranked = [line.split()[0] for line in worst.splitlines() if "sentence_wer=" in line]
             # All deletions tie at WER 1. Keep the first ten in prediction order.

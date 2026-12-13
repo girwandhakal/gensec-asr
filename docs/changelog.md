@@ -2,6 +2,9 @@
 
 ## 2026-12-13
 
+- Remove the unused compositional oracle from evaluation reports and metrics.
+  Keep reporting WER for the best individual n-best candidate.
+
 - Use only zero-shot FLAN-T5 inference and remove in-context demonstration
   settings. Drop the fixed analysis reference-group setting and retain the
   existing LT-minus-TD contrast.

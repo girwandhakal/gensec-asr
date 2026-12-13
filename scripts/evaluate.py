@@ -101,40 +101,6 @@ def oracle_best_hypothesis(reference_text: str, hypotheses: list[str]) -> str:
     return best_text
 
 
-def score_compositional_oracle(triples: list[tuple[str, str, list[str]]]) -> dict:
-    """Lower bound on WER when any word may be taken from any hypothesis.
-
-    A reference word counts as reachable if at least one candidate aligned to
-    it exactly. This is optimistic - it does not require the kept words to form
-    one consistent path through the candidates, and it charges nothing for
-    insertions - so read it as a floor nobody can beat, not a target.
-    """
-    unreachable = 0
-    reference_words = 0
-
-    for _, reference_text, hypotheses in triples:
-        reference = reference_text.split()
-        reference_words += len(reference)
-
-        reachable: set[int] = set()
-        for text in hypotheses:
-            steps = align(reference, normalize_prediction_for_scoring(text).split())
-            reachable.update(index for operation, index in steps if operation == "M")
-
-        unreachable += len(reference) - len(reachable)
-
-    return {
-        "substitutions": 0,
-        "deletions": unreachable,
-        "insertions": 0,
-        "reference_words": reference_words,
-        "utterances": len(triples),
-        "total_errors": unreachable,
-        "wer": unreachable / reference_words if reference_words else 0.0,
-        "exact_match_rate": 0.0,
-    }
-
-
 class Scored(NamedTuple):
     uid: str
     truth: str
@@ -298,11 +264,6 @@ def main(config: dict | None = None) -> None:
     }
     results = {name: score(pairs) for name, pairs in systems.items()}
 
-    # The compositional floor needs every candidate, not one chosen string, so
-    # it is scored separately and folded into the table afterwards.
-    results["oracle_compositional"] = score_compositional_oracle(
-        [(item.uid, item.truth, candidates(nbest, item.uid)) for item in systems["whisper_1best"]]
-    )
     metadata = json.loads(config["metadata_path"].read_text(encoding="utf-8"))
     children = child_metrics.aggregate_child_errors(
         systems["whisper_1best"], systems[GENSEC_SYSTEM], metadata
