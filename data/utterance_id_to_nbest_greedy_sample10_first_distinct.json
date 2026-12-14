@@ -1842814,5 +1842814,1445 @@
         "sample_count": 1
       }
     ]
+  },
+  "894a6d46_331115_336137_50": {
+    "1best_text": "uh uh uh",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "uh uh uh",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 10
+      }
+    ]
+  },
+  "5797e7d3_1689375_1694417_374": {
+    "1best_text": "and",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "and",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 10
+      }
+    ]
+  },
+  "7e1f62c2_1051119_1056200_335": {
+    "1best_text": "take this page for me yeah",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "take this page for me yeah",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 3
+      },
+      {
+        "rank": 2,
+        "text": "this page for me yeah",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 5
+      },
+      {
+        "rank": 3,
+        "text": "make this page for me yeah",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      }
+    ]
+  },
+  "5797e7d3_87717_92829_8": {
+    "1best_text": "um a",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "um a",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 10
+      }
+    ]
+  },
+  "b1c7b044_1135257_1140392_376": {
+    "1best_text": "a um",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "a um",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 9
+      },
+      {
+        "rank": 2,
+        "text": "um",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "e310a864_682042_687219_135": {
+    "1best_text": "to um",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "to um",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 10
+      }
+    ]
+  },
+  "5dca9543_937817_943000_228": {
+    "1best_text": "um",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "um",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 9
+      },
+      {
+        "rank": 2,
+        "text": "do you have a question",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "961ec2fe_145285_150607_26": {
+    "1best_text": "eh ah",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "eh ah",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 7
+      },
+      {
+        "rank": 2,
+        "text": "um ah",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 3,
+        "text": "uh uh",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 4,
+        "text": "ay ah",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "16b13d3c_175280_180644_36": {
+    "1best_text": "um leave",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "um leave",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 10
+      }
+    ]
+  },
+  "f9b4ebb7_28045_33452_3": {
+    "1best_text": "hmm apple",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "hmm apple",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 1
+      },
+      {
+        "rank": 2,
+        "text": "um able",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 3
+      },
+      {
+        "rank": 3,
+        "text": "hmm able",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 3
+      },
+      {
+        "rank": 4,
+        "text": "apple",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 5,
+        "text": "hmm maple",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "646fc4c7_900856_906324_103": {
+    "1best_text": "um",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "um",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 9
+      },
+      {
+        "rank": 2,
+        "text": "hmm",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "1d17c318_223780_229328_62": {
+    "1best_text": "one",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "one",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 10
+      }
+    ]
+  },
+  "4ad311a3_40859_46532_4": {
+    "1best_text": "um um catch up",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "um um catch up",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 10
+      }
+    ]
+  },
+  "894a6d46_1263886_1269588_270": {
+    "1best_text": "can you hit yeah",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "can you hit yeah",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 5
+      },
+      {
+        "rank": 2,
+        "text": "can you hit ye",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 3,
+        "text": "you hit you",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 4,
+        "text": "you hit yeah",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 5,
+        "text": "you hit ya",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "5dca9543_2785485_2791349_781": {
+    "1best_text": "good",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "good",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 7
+      },
+      {
+        "rank": 2,
+        "text": "he he he i",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      },
+      {
+        "rank": 3,
+        "text": "he he he",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "0d54eec3_343416_349406_79": {
+    "1best_text": "here it goes",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "here it goes",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 5
+      },
+      {
+        "rank": 2,
+        "text": "here we go",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 5
+      }
+    ]
+  },
+  "6402f6f4_298825_304833_62": {
+    "1best_text": "that is a nose nostril",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "that is a nose nostril",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 4
+      },
+      {
+        "rank": 2,
+        "text": "that is a nose mmm nostril",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 6
+      }
+    ]
+  },
+  "0d54eec3_288996_295069_67": {
+    "1best_text": "be vacuumed",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "be vacuumed",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 2
+      },
+      {
+        "rank": 2,
+        "text": "b vacuum",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 3,
+        "text": "devacu",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 4,
+        "text": "vacuum",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      },
+      {
+        "rank": 5,
+        "text": "de vacuum",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      }
+    ]
+  },
+  "aebe1d8f_1165874_1171980_192": {
+    "1best_text": "s",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "s",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 3
+      },
+      {
+        "rank": 2,
+        "text": "sled",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 3,
+        "text": "h",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 4,
+        "text": "s lead",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      },
+      {
+        "rank": 5,
+        "text": "go s led",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "16d1f5c2_250000_256202_123": {
+    "1best_text": "um thirty thirty five four um",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "um thirty thirty five four um",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 10
+      }
+    ]
+  },
+  "dcf1ac1a_678078_684302_136": {
+    "1best_text": "to um persons",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "to um persons",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 1
+      },
+      {
+        "rank": 2,
+        "text": "actually im going to um persons",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 3,
+        "text": "have persons",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 5
+      },
+      {
+        "rank": 4,
+        "text": "to um process",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 5,
+        "text": "to uh persons",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      }
+    ]
+  },
+  "16d1f5c2_88766_95010_33": {
+    "1best_text": "um jam",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "um jam",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 6
+      },
+      {
+        "rank": 2,
+        "text": "um jams",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 4
+      }
+    ]
+  },
+  "4ad311a3_676600_682885_137": {
+    "1best_text": "um",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "um",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 0
+      },
+      {
+        "rank": 2,
+        "text": "uh uh",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 3,
+        "text": "2",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 4,
+        "text": "Hihi",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 5,
+        "text": "1",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "9bbf5c66_1276865_1283167_355": {
+    "1best_text": "whats on her eye um like",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "whats on her eye um like",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 10
+      }
+    ]
+  },
+  "dcf1ac1a_285762_292100_46": {
+    "1best_text": "skeleton",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "skeleton",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 6
+      },
+      {
+        "rank": 2,
+        "text": "um s skeleton",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      },
+      {
+        "rank": 3,
+        "text": "um skeletal",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 4,
+        "text": "um s skeletons",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "56384d1a_104938_111277_25": {
+    "1best_text": "up red and grab",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "up red and grab",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 0
+      },
+      {
+        "rank": 2,
+        "text": "uh red and red",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 3,
+        "text": "uh red and brown",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      },
+      {
+        "rank": 4,
+        "text": "up red and grab ready",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 5,
+        "text": "uh red grab red",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "abe109bb_159734_166076_41": {
+    "1best_text": "t table two u",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "t table two u",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 10
+      }
+    ]
+  },
+  "caa18248_217172_223601_37": {
+    "1best_text": "mmm mmm hmm",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "mmm mmm hmm",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 8
+      },
+      {
+        "rank": 2,
+        "text": "mmm mmm",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      }
+    ]
+  },
+  "f56b07ed_792387_798865_120": {
+    "1best_text": "um hi",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "um hi",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 5
+      },
+      {
+        "rank": 2,
+        "text": "um party",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      },
+      {
+        "rank": 3,
+        "text": "um part eight of",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 4,
+        "text": "um party in a",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 5,
+        "text": "um how do you",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "49ebf6b1_1573180_1579754_319": {
+    "1best_text": "um",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "um",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 10
+      }
+    ]
+  },
+  "6402f6f4_361154_367837_74": {
+    "1best_text": "red crayon rooster",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "red crayon rooster",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 10
+      }
+    ]
+  },
+  "de6d4012_40866_47692_5": {
+    "1best_text": "trillion thats a",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "trillion thats a",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 3
+      },
+      {
+        "rank": 2,
+        "text": "trillion thats",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 3,
+        "text": "cillion thats a",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 4,
+        "text": "trillion thats an",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 5,
+        "text": "killion",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "6a10bcef_967000_974105_214": {
+    "1best_text": "mmm hmm mmm hmm",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "mmm hmm mmm hmm",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 8
+      },
+      {
+        "rank": 2,
+        "text": "mmm hmm mmm",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      }
+    ]
+  },
+  "ca887529_241325_248789_56": {
+    "1best_text": "um thing a",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "um thing a",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 7
+      },
+      {
+        "rank": 2,
+        "text": "um thing and the",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 3,
+        "text": "um thing a b",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 4,
+        "text": "um thing a need",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "aebe1d8f_1002083_1009712_173": {
+    "1best_text": "f sound e n o f",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "f sound e n o f",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 0
+      },
+      {
+        "rank": 2,
+        "text": "e go the sound e o o the",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 3,
+        "text": "f for sound f n o f f",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 4,
+        "text": "repeat that",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 3
+      },
+      {
+        "rank": 5,
+        "text": "im going to go",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "5797e7d3_106675_114440_12": {
+    "1best_text": "um boney",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "um boney",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 10
+      }
+    ]
+  },
+  "5797e7d3_153660_161462_20": {
+    "1best_text": "um eagre",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "um eagre",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 1
+      },
+      {
+        "rank": 2,
+        "text": "um eager",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 4
+      },
+      {
+        "rank": 3,
+        "text": "um e ger",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 4,
+        "text": "um eagerness",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 5,
+        "text": "um eger",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 3
+      }
+    ]
+  },
+  "bfa2c782_698177_706065_134": {
+    "1best_text": "please",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "please",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 3
+      },
+      {
+        "rank": 2,
+        "text": "hi",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      },
+      {
+        "rank": 3,
+        "text": "hello",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 4,
+        "text": "yes",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 5,
+        "text": "hey",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      }
+    ]
+  },
+  "1eeb80ca_1437866_1445778_326": {
+    "1best_text": "four ten",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "four ten",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 10
+      }
+    ]
+  },
+  "1019afe9_1945864_1954111_460": {
+    "1best_text": "sorry",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "sorry",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 10
+      }
+    ]
+  },
+  "716ad597_181230_189503_21": {
+    "1best_text": "mmm mmm",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "mmm mmm",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 6
+      },
+      {
+        "rank": 2,
+        "text": "mmm mmm mmm hmm",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 3,
+        "text": "um",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      },
+      {
+        "rank": 4,
+        "text": "um um",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "f9b4ebb7_1009384_1017749_210": {
+    "1best_text": "not find his un un so un so",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "not find his un un so un so",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 3
+      },
+      {
+        "rank": 2,
+        "text": "not find his un un so un soul",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      },
+      {
+        "rank": 3,
+        "text": "not find his un un un",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      },
+      {
+        "rank": 4,
+        "text": "not find his un unsoul unsoul",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      },
+      {
+        "rank": 5,
+        "text": "not find his un un unsome",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "894a6d46_622314_630728_103": {
+    "1best_text": "um",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "um",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 7
+      },
+      {
+        "rank": 2,
+        "text": "uh",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      },
+      {
+        "rank": 3,
+        "text": "and",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "6402f6f4_372321_380762_77": {
+    "1best_text": "spin",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "spin",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 10
+      }
+    ]
+  },
+  "9bbf5c66_2189025_2197589_559": {
+    "1best_text": "um hes like",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "um hes like",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 6
+      },
+      {
+        "rank": 2,
+        "text": "um its like",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 4
+      }
+    ]
+  },
+  "49ebf6b1_1627916_1636567_324": {
+    "1best_text": "ba uh uh ah eh",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "ba uh uh ah eh",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 2
+      },
+      {
+        "rank": 2,
+        "text": "ba uh uh ah a",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      },
+      {
+        "rank": 3,
+        "text": "ba uh uh uh",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 4,
+        "text": "ba uh uh uh ey",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 5,
+        "text": "ba ah uh ah eh",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "aebe1d8f_666176_675395_129": {
+    "1best_text": "cool hey",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "cool hey",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 7
+      },
+      {
+        "rank": 2,
+        "text": "hey",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 3
+      }
+    ]
+  },
+  "3b9e6463_1427385_1436735_266": {
+    "1best_text": "making sounds um",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "making sounds um",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 2
+      },
+      {
+        "rank": 2,
+        "text": "making sounds ooo ooo",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      },
+      {
+        "rank": 3,
+        "text": "making sounds mmm",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      },
+      {
+        "rank": 4,
+        "text": "making science oh wow",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 5,
+        "text": "making sounds ow ow",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "6402f6f4_81857_91451_16": {
+    "1best_text": "hmm document",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "hmm document",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 2
+      },
+      {
+        "rank": 2,
+        "text": "hmm docume",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 3,
+        "text": "hmm documentary",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 4,
+        "text": "hmm",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 4
+      },
+      {
+        "rank": 5,
+        "text": "hmmm documentary",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "7e1f62c2_1109497_1119405_343": {
+    "1best_text": "a song like the doogie doogie",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "a song like the doogie doogie",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 7
+      },
+      {
+        "rank": 2,
+        "text": "the song like the doogie doogie",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 3
+      }
+    ]
+  },
+  "0c638c0f_2160819_2171584_726": {
+    "1best_text": "um um",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "um um",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 9
+      },
+      {
+        "rank": 2,
+        "text": "um yeah um",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "716ad597_960746_974825_217": {
+    "1best_text": "um i",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "um i",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 5
+      },
+      {
+        "rank": 2,
+        "text": "um oh i",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 3
+      },
+      {
+        "rank": 3,
+        "text": "um um i",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 4,
+        "text": "um",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "6402f6f4_185615_201495_33": {
+    "1best_text": "that is a guitar mmm good new",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "that is a guitar mmm good new",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 3
+      },
+      {
+        "rank": 2,
+        "text": "that is a guitar mmm gnew",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 3,
+        "text": "that is a guitar um gnew",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 4,
+        "text": "that is a guitar mmm connow",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 5,
+        "text": "that is a guitar mmm gnu",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 2
+      }
+    ]
+  },
+  "6ff1c004_2260324_2277324_556": {
+    "1best_text": "further",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "further",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 9
+      },
+      {
+        "rank": 2,
+        "text": "uh yeah",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "dcf1ac1a_100334_117825_16": {
+    "1best_text": "mmm mmm",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "mmm mmm",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 4
+      },
+      {
+        "rank": 2,
+        "text": "mmm mmm uh",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 3,
+        "text": "um",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 3
+      },
+      {
+        "rank": 4,
+        "text": "mmm mmm ah",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      },
+      {
+        "rank": 5,
+        "text": "mmm mmm i",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "4ad311a3_1930644_1948325_367": {
+    "1best_text": "what would you do there um what are these",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "what would you do there um what are these",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 9
+      },
+      {
+        "rank": 2,
+        "text": "what would you do there um oh what are these",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
+  },
+  "aebe1d8f_981447_1000125_172": {
+    "1best_text": "nothing",
+    "nbest": [
+      {
+        "rank": 1,
+        "text": "nothing",
+        "score": null,
+        "source": "greedy",
+        "sample_count": 9
+      },
+      {
+        "rank": 2,
+        "text": "anything",
+        "score": null,
+        "source": "sampled",
+        "sample_count": 1
+      }
+    ]
   }
 }
