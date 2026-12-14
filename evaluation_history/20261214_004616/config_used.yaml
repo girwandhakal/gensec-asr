@@ -1,0 +1,71 @@
+seed: 42
+# Cache version
+methodology_version: child_split_v9_first_distinct
+
+# Upstream media and references
+hpc_media_dir: /bighome/gdhakal/child_asr/data/media
+local_media_dir: ../asr-dataset-pipelines/data/media
+reference_report_filename: media_download_report.csv
+
+# Ground-truth cleaning is owned by asr-dataset-pipelines.
+
+# Whisper n-best generation
+asr_model_id: rishabhjain16/whisper_medium_to_myst55h
+sample_rate: 16000
+max_clip_seconds: 30  # Whisper window
+min_clip_seconds: 0.5  # Exclude implausibly short aligned speech
+max_reference_words_per_second: 4.0
+nbest_filename: utterance_id_to_nbest_greedy_sample10_first_distinct.json
+num_return_sequences: 5  # Greedy plus sampled alternatives
+asr_sample_pool_size: 10  # Sampling pool before deduplication
+temperature: 0.8
+top_p: 0.95
+top_k: 50
+
+asr_batch_size: 32  # Sampling batch size
+
+pasketti:
+  model_id: drivendata/pasketti-word
+  revision: "7756647"
+  max_tokens: 256
+  batch_size: 32
+
+# Duration-based decoding limits
+asr_tokens_per_second: 8
+asr_token_margin: 16  # Token floor and headroom
+asr_save_every: 500  # Checkpoint interval
+
+# Dataset construction
+max_hypotheses: 5  # Maximum distinct hypotheses
+min_hypotheses: 1  # Retain single-hypothesis utterances
+
+# Correction model
+gensec_model_id: google/flan-t5-base
+max_source_length: 512
+max_target_length: 128
+num_train_epochs: 10
+learning_rate: 5.0e-5
+train_batch_size: 64
+eval_batch_size: 64
+generation_batch_size: 64  # Beam-search batch size
+num_beams: 10
+
+# Generation controls (standard Hugging Face Seq2Seq defaults)
+no_repeat_ngram_size: 0  # 0 = disabled (standard HF default)
+repetition_penalty: 1.0  # 1.0 = disabled (standard HF default)
+
+# Child splits stratified by LT/TD
+test_size: 0.2
+eval_size: 0.10  # Validation fraction of children, stratified by group and corpus
+
+analysis:
+  alpha: 0.05
+  min_utterances: 5
+  sensitivity_thresholds: [1, 5, 10]
+  bootstrap_iterations: 10000
+  permutation_iterations: 20000
+
+data_dir: data
+work_dir: work_directory
+results_dir: evaluation_results
+figure_dir: figure
