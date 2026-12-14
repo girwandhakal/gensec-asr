@@ -165,7 +165,6 @@ def fine_tune(splits: ChildSplits, tokenizer, config, checkpoint_signature: str)
         metric_for_best_model="eval_loss",
         greater_is_better=False,
         warmup_ratio=0.1,
-        lr_scheduler_type="cosine",
         logging_steps=100,
         # NOT fp16. T5 was pretrained in bfloat16 and overflows fp16's range:
         # the gradient scaler then skips every optimizer step, so the loss logs
@@ -306,7 +305,7 @@ def training_signature(config: dict, splits: ChildSplits) -> str:
     # Reject checkpoints trained with an earlier prompt format.
     payload["prompt_format"] = "instruction_hypotheses_v3"
     payload["validation_scheme"] = "group_corpus_child_count_v1"
-    payload["scheduler"] = "cosine_warmup_0.1_best_eval_loss_early_stop_2"
+    payload["scheduler"] = "linear_decay_warmup_0.1_best_eval_loss_early_stop_2"
     payload["processed_sha256"] = digest.hexdigest()
     payload["train_ids_sha256"] = split_fingerprint(splits.train)
     payload["validation_ids_sha256"] = split_fingerprint(splits.validation)

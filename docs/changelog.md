@@ -2,6 +2,10 @@
 
 ## 2026-12-13
 
+- Use the Transformers default linear learning-rate decay for FLAN-T5
+  fine-tuning with 10% warmup. Refresh checkpoints and predictions generated
+  with cosine decay.
+
 - Restore a fixed maximum of 128 new tokens for FLAN-T5 inference. Use the
   prediction signature to refresh outputs generated with the adaptive limit.
 
