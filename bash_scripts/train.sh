@@ -61,7 +61,7 @@ flock -n 9 || { echo "Another GenSEC run is using this checkout." >&2; exit 1; }
 
 if [ "$MODE" != "whisper" ]; then
     if ! conda env list | awk '{print $1}' | grep -qx gensec_pasketti; then
-        conda create -y -n gensec_pasketti python=3.13 pip
+        conda create -y -n gensec_pasketti python=3.11 pip
     fi
     if ! conda run -n gensec_pasketti python -c 'from importlib.metadata import version; assert all(version(p) == v for p, v in [("qwen-asr", "0.0.6"), ("vllm", "0.14.0"), ("transformers", "4.57.6"), ("torch", "2.9.1")])' >/dev/null 2>&1; then
         conda run -n gensec_pasketti python -m pip install -r "$PROJECT_ROOT/envs/pasketti-requirements.txt"
