@@ -104,6 +104,14 @@ def predictions_path(config: dict) -> Path:
     return config["predictions_dir"] / f"test_predictions_{ZERO_SHOT}.csv"
 
 
+def baseline_system(config: dict) -> str:
+    return "pasketti_1best" if "pasketti_revision" in config else "whisper_1best"
+
+
+def recognizer_label(config: dict) -> str:
+    return "Pasketti Word" if "pasketti_revision" in config else "Whisper"
+
+
 if __name__ == "__main__":
     for key, value in load_config().items():
         print(f"{key}: {value}")

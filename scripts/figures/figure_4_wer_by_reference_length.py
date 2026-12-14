@@ -3,19 +3,19 @@
 import math
 from pathlib import Path
 
-from config import GENSEC_SYSTEM
+from config import GENSEC_SYSTEM, recognizer_label
 
 from .style import PLOT_STYLE
 
 
-def figure_rows(metrics: dict) -> list[dict]:
+def figure_rows(metrics: dict, baseline_key="whisper_1best") -> list[dict]:
     """Validate the two systems before putting them on the same plot."""
     if "by_reference_length" not in metrics:
         raise ValueError("Reference-length metrics are missing; rerun scripts/evaluate.py first.")
 
     rows = []
     for bucket in metrics["by_reference_length"]:
-        baseline = bucket["systems"]["whisper_1best"]
+        baseline = bucket["systems"][baseline_key]
         corrected = bucket["systems"][GENSEC_SYSTEM]
         if (baseline["utterances"], baseline["reference_words"]) != (
             corrected["utterances"], corrected["reference_words"]
@@ -39,14 +39,14 @@ def figure_rows(metrics: dict) -> list[dict]:
     if not rows:
         raise ValueError("No evaluated utterances are available for the figure.")
 
-    for name in ("whisper_1best", GENSEC_SYSTEM):
+    for name in (baseline_key, GENSEC_SYSTEM):
         if sum(row["utterances"] for row in rows) != metrics[name]["utterances"]:
             raise ValueError(f"Reference-length counts do not cover all {name} utterances")
 
     return rows
 
 
-def save_reference_length_figure(rows: list[dict], output_path: Path, model_label: str = "Whisper + FLAN-T5") -> None:
+def save_reference_length_figure(rows: list[dict], output_path: Path, model_label: str = "Whisper + FLAN-T5", baseline_label: str = "Whisper") -> None:
     """Export a grayscale APA-style figure as a 600-dpi PNG."""
     import matplotlib.pyplot as plt
     from matplotlib.ticker import MultipleLocator
@@ -63,7 +63,7 @@ def save_reference_length_figure(rows: list[dict], output_path: Path, model_labe
             )
             axes.scatter(
                 row["whisper"], position, s=38, facecolor="0.15", edgecolor="0.15",
-                label="Whisper" if position == 0 else None, zorder=3,
+                label=baseline_label if position == 0 else None, zorder=3,
             )
             axes.scatter(
                 row["corrected"], position, s=38, facecolor="white", edgecolor="0.15",
@@ -107,5 +107,5 @@ def save_reference_length_figure(rows: list[dict], output_path: Path, model_labe
 
 def render(config: dict, rows: list[dict], model_label: str) -> None:
     output_path = config["figure_dir"] / "figure_4_wer_by_reference_length.png"
-    save_reference_length_figure(rows, output_path, model_label)
+    save_reference_length_figure(rows, output_path, model_label, recognizer_label(config))
     print(f"Wrote {output_path}")

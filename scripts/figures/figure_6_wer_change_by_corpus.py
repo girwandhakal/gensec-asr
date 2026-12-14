@@ -8,14 +8,14 @@ from config import GENSEC_SYSTEM
 from .style import PLOT_STYLE
 
 
-def corpus_rows(metrics: dict) -> list[dict]:
+def corpus_rows(metrics: dict, baseline_key="whisper_1best") -> list[dict]:
     """Order corpora by absolute improvement, with all test utterances included."""
     if not metrics.get("by_corpus"):
         raise ValueError("Corpus metrics are missing; rerun scripts/evaluate.py first.")
 
     rows = []
     for corpus in metrics["by_corpus"]:
-        baseline = corpus["systems"]["whisper_1best"]
+        baseline = corpus["systems"][baseline_key]
         corrected = corpus["systems"][GENSEC_SYSTEM]
         if (baseline["utterances"], baseline["reference_words"]) != (
             corrected["utterances"], corrected["reference_words"]
@@ -31,7 +31,7 @@ def corpus_rows(metrics: dict) -> list[dict]:
             "reference_words": baseline["reference_words"], "reduction": reduction,
         })
 
-    baseline = metrics["whisper_1best"]
+    baseline = metrics[baseline_key]
     if (sum(row["utterances"] for row in rows), sum(row["reference_words"] for row in rows)) != (
         baseline["utterances"], baseline["reference_words"]
     ):

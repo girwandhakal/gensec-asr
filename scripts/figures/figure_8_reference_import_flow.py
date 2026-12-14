@@ -6,7 +6,8 @@ from .selection_flow import save_selection_flow
 
 
 def render(config: dict) -> None:
-    data_dir = config.get("data_dir")
+    reference_map = config.get("reference_map_path")
+    data_dir = reference_map.parent if reference_map else config.get("data_dir")
     audit_path = data_dir / "reference_import_counts.json" if data_dir else None
     if audit_path is None or not audit_path.is_file():
         print("Skipping reference import flow: reference_import_counts.json is unavailable")

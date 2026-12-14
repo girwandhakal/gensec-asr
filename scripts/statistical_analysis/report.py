@@ -49,7 +49,7 @@ def render_analysis_report(results):
             "",
             *format_pooled(r["pooled"], meta["bootstrap_method"]),
             "",
-            "Paired improvement per child (Whisper minus GenSEC)",
+            f"Paired improvement per child ({meta.get('recognizer', 'Whisper')} minus GenSEC)",
         ]
     )
     for group, row in {"overall": r["overall"], **r["groups"]}.items():
