@@ -79,7 +79,9 @@ def load_examples(config: dict) -> pd.DataFrame:
         # Deduplicate again: two hypotheses can collide once lowercased.
         hypotheses = list(dict.fromkeys(hypotheses))
 
-        if target and len(hypotheses) >= config["min_hypotheses"]:
+        if len(hypotheses) >= config["min_hypotheses"] or (
+            "pasketti_revision" in config and not hypotheses
+        ):
             rows.append({"id": example["id"], "input": hypotheses, "output": target})
 
     print(f"Examples after normalizing: {len(rows):,} of {len(frame):,}")
@@ -171,6 +173,8 @@ def fine_tune(splits: ChildSplits, tokenizer, config, checkpoint_signature: str)
         # as exactly 0.0, the LR never decays, and five epochs of training
         # change no weights at all. That is what happened on 2026-08-25.
         bf16=torch.cuda.is_available() and torch.cuda.is_bf16_supported(),
+        group_by_length=True,
+        dataloader_num_workers=4,
         report_to=[],
         seed=config["seed"],
     )
@@ -338,7 +342,7 @@ def predictions_are_current(config: dict, expected: dict) -> bool:
     return saved == expected
 
 
-def main(config: dict | None = None) -> None:
+def main(config: dict | None = None, partitions: ChildSplits | None = None) -> None:
     config = config or load_config()
 
     if not config["processed_path"].is_file():
@@ -353,7 +357,12 @@ def main(config: dict | None = None) -> None:
             "LT/TD group, so it cannot be built without it - run stage 1 first."
         )
 
-    splits = make_splits(load_examples(config), config, metadata)
+    examples = load_examples(config)
+    if partitions is None:
+        splits = make_splits(examples, config, metadata)
+    else:
+        by_id = examples.set_index("id", verify_integrity=True)
+        splits = ChildSplits(*(by_id.loc[part["id"]].reset_index() for part in partitions))
     write_splits(splits, config["splits_dir"])
     checkpoint_signature = training_signature(config, splits)
     prediction_signature = inference_signature(config, checkpoint_signature, splits.test)

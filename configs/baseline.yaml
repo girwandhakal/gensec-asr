@@ -22,7 +22,13 @@ temperature: 0.8
 top_p: 0.95
 top_k: 50
 
-asr_batch_size: 4  # Sampling batch size
+asr_batch_size: 32  # Sampling batch size
+
+pasketti:
+  model_id: drivendata/pasketti-word
+  revision: "7756647"
+  max_tokens: 256
+  batch_size: 32
 
 # Duration-based decoding limits
 asr_tokens_per_second: 8
@@ -39,9 +45,9 @@ max_source_length: 512
 max_target_length: 128
 num_train_epochs: 10
 learning_rate: 5.0e-5
-train_batch_size: 8
-eval_batch_size: 16
-generation_batch_size: 4  # Beam-search batch size
+train_batch_size: 64
+eval_batch_size: 64
+generation_batch_size: 64  # Beam-search batch size
 num_beams: 10
 
 # Generation controls (standard Hugging Face Seq2Seq defaults)
