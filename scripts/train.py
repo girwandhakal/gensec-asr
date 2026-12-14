@@ -202,6 +202,24 @@ def fine_tune(splits: ChildSplits, tokenizer, config, checkpoint_signature: str)
     return model
 
 
+def hypothesis_length_cap(batch: list[dict], tokenizer, config: dict) -> int:
+    longest = max(
+        (
+            len(tokenizer(text, add_special_tokens=False)["input_ids"])
+            for example in batch
+            for text in example["input"]
+        ),
+        default=0,
+    )
+    return max(
+        1,
+        min(
+            int(longest * config["generation_length_slack"]),
+            config["max_target_length"],
+        ),
+    )
+
+
 def run_inference(model, tokenizer, test_frame, config) -> None:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model.to(device).eval()
@@ -235,7 +253,7 @@ def run_inference(model, tokenizer, test_frame, config) -> None:
         ).to(device)
 
         generate_kwargs = {
-            "max_new_tokens": config["max_target_length"],
+            "max_new_tokens": hypothesis_length_cap(batch, tokenizer, config),
             "num_beams": config["num_beams"],
             "do_sample": False,
         }
@@ -287,6 +305,7 @@ INFERENCE_SIGNATURE_KEYS = (
     "min_hypotheses",
     "max_source_length",
     "max_target_length",
+    "generation_length_slack",
     "num_beams",
     "no_repeat_ngram_size",
     "repetition_penalty",
@@ -323,7 +342,7 @@ def inference_signature(config: dict, checkpoint_signature: str, test: pd.DataFr
     payload["mode"] = ZERO_SHOT
     payload["training_signature"] = checkpoint_signature
     payload["prediction_format"] = "raw_model_output_v2"
-    payload["generation_length_policy"] = "fixed_max_target_length_v1"
+    payload["generation_length_policy"] = "longest_hypothesis_multiplier_v1"
     payload["test_ids_sha256"] = split_fingerprint(test)
     return payload
 

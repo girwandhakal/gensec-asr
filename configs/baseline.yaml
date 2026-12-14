@@ -43,6 +43,7 @@ min_hypotheses: 1  # Retain single-hypothesis utterances
 gensec_model_id: google/flan-t5-base
 max_source_length: 512
 max_target_length: 128
+generation_length_slack: 1.5  # Maximum new tokens as a multiple of the longest hypothesis
 num_train_epochs: 10
 learning_rate: 5.0e-5
 train_batch_size: 64

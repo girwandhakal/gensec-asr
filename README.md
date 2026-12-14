@@ -139,8 +139,9 @@ them (1%). A stage that damages 1% of correct human transcripts cannot pay for
 itself at a 0.34% intervention rate, so it was deleted rather than tuned.
 
 Current evaluation scores the raw FLAN text after whitespace cleanup. The
-decoder applies a fixed maximum of `max_target_length` new tokens per utterance
-(128 by default). Whisper 1-best is scored with the same text normalization.
+decoder allows up to 1.5 times the longest hypothesis's token count in each
+batch, capped at `max_target_length` (128 by default). Whisper 1-best is scored
+with the same text normalization.
 
 ## The data
 

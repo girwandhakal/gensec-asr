@@ -2,6 +2,10 @@
 
 ## 2026-12-14
 
+- Restore an adaptive FLAN-T5 output limit based on 1.5 times the longest
+  hypothesis in each batch, capped at 128 new tokens. Remove the additive
+  four-token headroom and refresh predictions through the inference signature.
+
 - Add a cache-aware comparison of Whisper Medium and Pasketti Word with fixed
   child partitions, independent FLAN-T5 checkpoints, and side-by-side WER
   reports. Keep the default Whisper run and its artifact paths.
