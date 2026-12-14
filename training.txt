@@ -1,114 +1,29 @@
 ===== GENSEC PIPELINE STARTED =====
 Repository: /home/gdhakal/gensec-asr
-Started: Mon Dec 14 00:46:17 CST 2026
-Retrieving notices: ...working... done
-Channels:
- - defaults
-Platform: linux-64
-Collecting package metadata (repodata.json): ...working... done
-Solving environment: ...working... done
-
-## Package Plan ##
-
-  environment location: /bighome/gdhakal/.conda/envs/gensec_pasketti
-
-  added / updated specs:
-    - pip
-    - python=3.13
-
-
-The following packages will be downloaded:
-
-    package                    |            build
-    ---------------------------|-----------------
-    ca-certificates-2026.11.5  |       h59cdc77_0         113 KB
-    libexpat-2.10.0            |       h7354ed3_0         132 KB
-    libmpdec-4.0.1             |       h47b2149_0          88 KB
-    packaging-26.3             |  py313h06a4308_0         380 KB
-    python-3.13.18             |h3ef32e2_100_cp313        31.9 MB
-    python_abi-3.13            |          5_cp313           5 KB
-    setuptools-84.2.1          |  py313h06a4308_0         1.3 MB
-    sqlite-3.54.1              |       h795bf6d_0         1.3 MB
-    wheel-0.48.0               |  py313h06a4308_0          76 KB
-    ------------------------------------------------------------
-                                           Total:        35.3 MB
-
-The following NEW packages will be INSTALLED:
-
-  _libgcc_mutex      pkgs/main/linux-64::_libgcc_mutex-0.1-main 
-  _openmp_mutex      pkgs/main/linux-64::_openmp_mutex-5.1-52_gnu 
-  bzip2              pkgs/main/linux-64::bzip2-1.0.8-h5eee18b_6 
-  ca-certificates    pkgs/main/noarch::ca-certificates-2026.11.5-h59cdc77_0 
-  ld_impl_linux-64   pkgs/main/linux-64::ld_impl_linux-64-2.44-h9e0c5a2_3 
-  libexpat           pkgs/main/linux-64::libexpat-2.10.0-h7354ed3_0 
-  libffi             pkgs/main/linux-64::libffi-3.4.8-h06d3fd0_3 
-  libgcc             pkgs/main/linux-64::libgcc-15.2.0-h69a1729_8 
-  libgcc-ng          pkgs/main/linux-64::libgcc-ng-15.2.0-h166f726_8 
-  libmpdec           pkgs/main/linux-64::libmpdec-4.0.1-h47b2149_0 
-  libstdcxx          pkgs/main/linux-64::libstdcxx-15.2.0-h39759b7_8 
-  libuuid            pkgs/main/linux-64::libuuid-1.41.5-h5eee18b_0 
-  libxcb             pkgs/main/linux-64::libxcb-1.17.0-h9b100fa_0 
-  libzlib            pkgs/main/linux-64::libzlib-1.3.2-h47b2149_0 
-  ncurses            pkgs/main/linux-64::ncurses-6.6-hfaaeb4e_0 
-  openssl            pkgs/main/linux-64::openssl-3.5.9-h1b28b03_0 
-  packaging          pkgs/main/linux-64::packaging-26.3-py313h06a4308_0 
-  pip                pkgs/main/noarch::pip-26.2.2-pyhc872135_0 
-  pthread-stubs      pkgs/main/linux-64::pthread-stubs-0.3-h47b2149_2 
-  python             pkgs/main/linux-64::python-3.13.18-h3ef32e2_100_cp313 
-  python_abi         pkgs/main/linux-64::python_abi-3.13-5_cp313 
-  readline           pkgs/main/linux-64::readline-8.3-hc2a1206_0 
-  setuptools         pkgs/main/linux-64::setuptools-84.2.1-py313h06a4308_0 
-  sqlite             pkgs/main/linux-64::sqlite-3.54.1-h795bf6d_0 
-  tk                 pkgs/main/linux-64::tk-8.6.15-h54e0aa7_0 
-  tzdata             pkgs/main/noarch::tzdata-2026c-he532380_0 
-  wheel              pkgs/main/linux-64::wheel-0.48.0-py313h06a4308_0 
-  xorg-libx11        pkgs/main/linux-64::xorg-libx11-1.8.14-h65de747_0 
-  xorg-libxau        pkgs/main/linux-64::xorg-libxau-1.0.12-h9b100fa_0 
-  xorg-libxdmcp      pkgs/main/linux-64::xorg-libxdmcp-1.1.5-h9b100fa_0 
-  xorg-xorgproto     pkgs/main/linux-64::xorg-xorgproto-2025.1-h47b2149_0 
-  xz                 pkgs/main/linux-64::xz-5.8.4-h140a991_0 
-  zlib               pkgs/main/linux-64::zlib-1.3.2-h47b2149_0 
-
-
-
-Downloading and Extracting Packages: ...working... done
-Preparing transaction: ...working... done
-Verifying transaction: ...working... done
-Executing transaction: ...working... done
-#
-# To activate this environment, use
-#
-#     $ conda activate gensec_pasketti
-#
-# To deactivate an active environment, use
-#
-#     $ conda deactivate
-
+Started: Mon Dec 14 06:56:10 CST 2026
   error: subprocess-exited-with-error
   
   × Getting requirements to build wheel did not run successfully.
   │ exit code: 1
-  ╰─> [24 lines of output]
-      /local/tmp/pip-build-env-jajlwsjs/overlay/lib/python3.13/site-packages/torch/_subclasses/functional_tensor.py:279: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+  ╰─> [22 lines of output]
+      /local/tmp/pip-build-env-2rgbxmkq/overlay/lib/python3.11/site-packages/torch/_subclasses/functional_tensor.py:279: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
         cpu = _conversion_method_template(device=torch.device("cpu"))
       Traceback (most recent call last):
-        File "/bighome/gdhakal/.conda/envs/gensec_pasketti/lib/python3.13/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 389, in <module>
+        File "/bighome/gdhakal/.conda/envs/gensec_pasketti/lib/python3.11/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 389, in <module>
           main()
-          ~~~~^^
-        File "/bighome/gdhakal/.conda/envs/gensec_pasketti/lib/python3.13/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 373, in main
+        File "/bighome/gdhakal/.conda/envs/gensec_pasketti/lib/python3.11/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 373, in main
           json_out["return_val"] = hook(**hook_input["kwargs"])
-                                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-        File "/bighome/gdhakal/.conda/envs/gensec_pasketti/lib/python3.13/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 143, in get_requires_for_build_wheel
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        File "/bighome/gdhakal/.conda/envs/gensec_pasketti/lib/python3.11/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 143, in get_requires_for_build_wheel
           return hook(config_settings)
-        File "/local/tmp/pip-build-env-jajlwsjs/overlay/lib/python3.13/site-packages/setuptools/build_meta.py", line 333, in get_requires_for_build_wheel
+                 ^^^^^^^^^^^^^^^^^^^^^
+        File "/local/tmp/pip-build-env-2rgbxmkq/overlay/lib/python3.11/site-packages/setuptools/build_meta.py", line 333, in get_requires_for_build_wheel
           return self._get_build_requires(config_settings, requirements=[])
-                 ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        File "/local/tmp/pip-build-env-jajlwsjs/overlay/lib/python3.13/site-packages/setuptools/build_meta.py", line 301, in _get_build_requires
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        File "/local/tmp/pip-build-env-2rgbxmkq/overlay/lib/python3.11/site-packages/setuptools/build_meta.py", line 301, in _get_build_requires
           self.run_setup()
-          ~~~~~~~~~~~~~~^^
-        File "/local/tmp/pip-build-env-jajlwsjs/overlay/lib/python3.13/site-packages/setuptools/build_meta.py", line 317, in run_setup
+        File "/local/tmp/pip-build-env-2rgbxmkq/overlay/lib/python3.11/site-packages/setuptools/build_meta.py", line 317, in run_setup
           exec(code, locals())
-          ~~~~^^^^^^^^^^^^^^^^
         File "<string>", line 977, in <module>
         File "<string>", line 840, in get_vllm_version
         File "<string>", line 812, in get_nvcc_cuda_version
@@ -120,11 +35,11 @@ ERROR: Failed to build 'vllm' when getting requirements to build wheel
 
 ERROR conda.cli.main_run:execute(124): `conda run python -m pip install -r /home/gdhakal/gensec-asr/envs/pasketti-requirements.txt` failed. (See above for error)
 Collecting qwen-asr==0.0.6 (from qwen-asr[vllm]==0.0.6->-r /home/gdhakal/gensec-asr/envs/pasketti-requirements.txt (line 1))
-  Downloading qwen_asr-0.0.6-py3-none-any.whl.metadata (61 kB)
+  Using cached qwen_asr-0.0.6-py3-none-any.whl.metadata (61 kB)
 Collecting vllm==0.14.0 (from -r /home/gdhakal/gensec-asr/envs/pasketti-requirements.txt (line 2))
-  Downloading vllm-0.14.0.tar.gz (19.7 MB)
-     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 19.7/19.7 MB 61.4 MB/s  0:00:00
+  Using cached vllm-0.14.0.tar.gz (19.7 MB)
   Installing build dependencies: started
+  Installing build dependencies: still running...
   Installing build dependencies: still running...
   Installing build dependencies: finished with status 'done'
   Getting requirements to build wheel: started
