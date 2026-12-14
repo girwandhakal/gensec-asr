@@ -22,7 +22,7 @@ temperature: 0.8
 top_p: 0.95
 top_k: 50
 
-asr_batch_size: 32  # Sampling batch size
+asr_batch_size: 4  # Match the saved Whisper decode cache
 
 pasketti:
   model_id: drivendata/pasketti-word
