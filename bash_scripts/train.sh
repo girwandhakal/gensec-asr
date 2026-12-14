@@ -13,7 +13,7 @@
 # Request an H100 for consistent training throughput and BF16 support.
 # A generic GPU request can land on a T4, forcing FP32 training and running
 # roughly 7.5x slower than the previous H100 run. Wait for an H100 if needed.
-#SBATCH --gres=gpu:h100-80:1
+#SBATCH --gres=gpu:a100-80:1
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
