@@ -1,109 +1,153 @@
-"""Run all seven stages, reusing compatible decoding and training artifacts."""
+"""Run a complete GenSEC experiment or a matched pair of ASR backends."""
 
 from __future__ import annotations
 
+import argparse
+import gc
 import shutil
-import sys
+import subprocess
 import time
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+import yaml
+
 import build_gensec_dataset
 import build_reference_map
+import comparison
 import evaluate
 import generate_figures
 import generate_nbest
 import run_analysis
-import train
-from config import load_config
+from config import load_config, recognizer_label
 
-TOTAL_STAGES = 7
+REPORTS = ("metrics.json", "wer_report.txt", "analysis", "config_used.yaml")
 
 
 def archive_previous_results(results_dir: Path, history_dir: Path) -> None:
-    """Move the last run aside so its numbers stay readable.
-
-    Call this only once the replacement is about to be written. Archiving up
-    front means a run that dies in between - an inference OOM, a walltime -
-    leaves no results at all: the 2026-08-26 job did exactly that, emptying the
-    directory and then crashing.
-    """
-    if not results_dir.is_dir() or not any(results_dir.iterdir()):
+    existing = [results_dir / name for name in REPORTS if (results_dir / name).exists()]
+    if not existing:
         return
 
-    # Name the archive for the run that produced it, not for this moment.
-    # Archiving on the 26th a report written on the 25th used to label it
-    # 20260826, which is worse than useless in a research record.
-    written = max(item.stat().st_mtime for item in results_dir.iterdir())
+    written = max(path.stat().st_mtime for path in existing)
     stamp = datetime.fromtimestamp(written).strftime("%Y%m%d_%H%M%S")
-
     destination = history_dir / stamp
-    collision = 1
+    collision = 0
     while destination.exists():
         collision += 1
         destination = history_dir / f"{stamp}_{collision}"
 
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    shutil.move(str(results_dir), str(destination))
+    destination.mkdir(parents=True)
+    for path in existing:
+        shutil.move(str(path), str(destination / path.name))
     print(f"Archived previous results to {destination}")
 
 
 @contextmanager
 def stage(number: int, name: str):
-    print(f"\n===== STAGE {number}/{TOTAL_STAGES}: {name} =====")
+    print(f"\n===== STAGE {number}/7: {name} =====", flush=True)
     started = time.perf_counter()
     yield
-    print(f"----- Stage {number}/{TOTAL_STAGES} finished in {time.perf_counter() - started:.1f}s -----")
+    print(f"----- Stage {number}/7 finished in {time.perf_counter() - started:.1f}s -----", flush=True)
 
 
-def main() -> None:
-    config = load_config()
-    if not config["media_dir"].is_dir():
-        raise SystemExit(f"Media directory not found: {config['media_dir']}")
-    print(f"Media:  {config['media_dir']}")
-    print(f"Output: {config['data_dir']}")
-
-    # Stages 1, 3, 5, 6 and 7 always rerun on the current data and predictions.
-    # Only the two expensive stages can reuse existing output.
-    with stage(1, "IMPORT FINALIZED AUDIO/REFERENCE PAIRS"):
-        build_reference_map.main(config)
-
-    with stage(2, "GENERATE WHISPER N-BEST"):
-        # Resumes internally, so it always runs; it exits quickly if complete.
-        generate_nbest.main(config)
+def fit_and_score(config, history, partitions=None):
+    import train
 
     with stage(3, "BUILD GENSEC DATASET"):
         build_gensec_dataset.main(config)
 
     with stage(4, "TRAIN AND RUN INFERENCE"):
-        # The costly one, and the only stage that knows what its own output
-        # depends on - the split it was built from and the decoding settings.
-        # Reuse used to be decided here on the CSV column names alone, which
-        # meant editing either silently re-scored stale predictions. train.main()
-        # now owns that decision and checks a signature covering both.
-        train.main(config)
+        train.main(config, partitions)
 
-    with stage(5, "EVALUATE"):
-        # Last possible moment: everything that can fail has already run, so
-        # the previous numbers survive a crash anywhere upstream.
-        archive_previous_results(
-            config["results_dir"], config["results_dir"].parent / "evaluation_history"
+    results = config["results_dir"]
+    results.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=".gensec-report-", dir=results.parent) as directory:
+        pending = Path(directory)
+        scoring = dict(config, results_dir=pending)
+        with stage(5, "EVALUATE"):
+            evaluate.main(scoring)
+        with stage(6, "CHILD-LEVEL STATISTICAL ANALYSIS"):
+            run_analysis.main(scoring)
+        with stage(7, "GENERATE FIGURES"):
+            generate_figures.main(scoring)
+
+        if "pasketti_revision" in config:
+            saved_settings = yaml.safe_load(config["config_path"].read_text(encoding="utf-8"))
+            saved_settings.update(
+                asr_model_id=config["asr_model_id"], asr_batch_size=config["asr_batch_size"],
+                pasketti_revision=config["pasketti_revision"],
+                pasketti_max_tokens=config["pasketti_max_tokens"],
+            )
+            (pending / "config_used.yaml").write_text(
+                yaml.safe_dump(saved_settings, sort_keys=False), encoding="utf-8"
+            )
+        else:
+            shutil.copyfile(config["config_path"], pending / "config_used.yaml")
+        archive_previous_results(results, history)
+        results.mkdir(parents=True, exist_ok=True)
+        for filename in REPORTS:
+            (pending / filename).replace(results / filename)
+
+
+def run(mode, config):
+    if not config["media_dir"].is_dir():
+        raise SystemExit(f"Media directory not found: {config['media_dir']}")
+
+    results = config["results_dir"]
+    history = results.parent / "evaluation_history"
+    print(f"Media: {config['media_dir']} | Run: {mode}")
+    with stage(1, "IMPORT FINALIZED AUDIO/REFERENCE PAIRS"):
+        build_reference_map.main(config)
+
+    whisper = config
+    partitions = None
+    if mode != "whisper":
+        pasketti = generate_nbest.pasketti_config(config)
+        manifest = pasketti["data_dir"] / "split_manifest.csv"
+        partitions = comparison.freeze_partitions(config, manifest)
+
+    if mode == "both":
+        whisper = dict(
+            config, results_dir=results / "whisper-medium",
+            figure_dir=config["figure_dir"] / "whisper-medium", require_decode_success=True,
+            keep_empty_hypotheses=True,
         )
+    if mode in ("whisper", "both"):
+        with stage(2, "GENERATE WHISPER N-BEST"):
+            generate_nbest.main(whisper)
+        fit_and_score(whisper, history / "whisper-medium" if mode == "both" else history, partitions)
 
-        evaluate.main(config)
+    if mode in ("pasketti", "both"):
+        import torch
 
-    with stage(6, "CHILD-LEVEL STATISTICAL ANALYSIS"):
-        run_analysis.main(config)
+        # Release memory retained by the training process before vLLM starts.
+        gc.collect()
+        torch.cuda.empty_cache()
+        with stage(2, f"GENERATE {recognizer_label(pasketti).upper()} N-BEST"):
+            subprocess.run([
+                "conda", "run", "--no-capture-output", "-n", "gensec_pasketti",
+                "python", "-u", str(Path(generate_nbest.__file__).resolve()),
+                "--pasketti-manifest", str(manifest), "--config", str(config["config_path"]),
+            ], check=True)
+        pasketti["decode_ids"] = [uid for part in partitions for uid in part["id"]]
+        fit_and_score(pasketti, history / "pasketti-word", partitions)
 
-    with stage(7, "GENERATE PUBLICATION FIGURES"):
-        generate_figures.main(config)
-
-    # Keep the settings next to the numbers they produced.
-    shutil.copy(config["config_path"], config["results_dir"] / "config_used.yaml")
+        if mode == "both":
+            comparison.write_comparison(
+                (whisper, pasketti), partitions.test, manifest, results / "comparison.csv"
+            )
 
     print("\n===== GENSEC PIPELINE COMPLETE =====")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", nargs="?", default="whisper", choices=("whisper", "pasketti", "both"))
+    args = parser.parse_args()
+    run(args.mode, load_config())
 
 
 if __name__ == "__main__":

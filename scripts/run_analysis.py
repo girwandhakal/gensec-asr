@@ -5,7 +5,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import load_config, predictions_path
+from config import load_config, predictions_path, recognizer_label
 from statistical_analysis import (
     child_metrics,
     group_comparison,
@@ -40,6 +40,8 @@ def analyze(frame, metrics, config):
         bootstrap_method=metrics["bootstrap_method"],
         packages={k: version(k) for k in ("numpy", "scipy", "statsmodels", "pandas")},
     )
+    if "pasketti_revision" in config:
+        provenance["recognizer"] = recognizer_label(config)
     results = {
         "provenance": provenance,
         "populations": populations,

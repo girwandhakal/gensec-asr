@@ -48,7 +48,8 @@ def build_dataset(config: dict) -> tuple[list[dict], list[dict]]:
     kept: list[dict] = []
     dropped: list[dict] = []
 
-    for utterance_id, entry in nbest.items():
+    for utterance_id in config.get("decode_ids", nbest):
+        entry = nbest[utterance_id]
         hypotheses = collect_hypotheses(entry, config["max_hypotheses"])
         reference = references.get(utterance_id) or ""
 
@@ -58,7 +59,9 @@ def build_dataset(config: dict) -> tuple[list[dict], list[dict]]:
             reason = "empty_reference"
         elif (alignment_issue := audio_filter(utterance_id, reference, config)):
             reason = alignment_issue
-        elif len(hypotheses) < config["min_hypotheses"]:
+        elif len(hypotheses) < config["min_hypotheses"] and not (
+            config.get("keep_empty_hypotheses") and not hypotheses
+        ):
             reason = "fewer_than_min_unique_hypotheses"
         else:
             kept.append({"id": utterance_id, "input": hypotheses, "output": reference})

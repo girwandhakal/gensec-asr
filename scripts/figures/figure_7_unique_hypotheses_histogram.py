@@ -46,7 +46,9 @@ def inspect_sample_pools(config: dict) -> tuple[Counter, dict]:
     return counts, status
 
 
-def save_unique_sample_histogram(counts: Counter, pool_size: int, output_path: Path) -> None:
+def save_unique_sample_histogram(
+    counts: Counter, pool_size: int, output_path: Path, recognizer: str = "Whisper"
+) -> None:
     """Draw the number of utterances with each possible unique-sample count."""
     import matplotlib.pyplot as plt
     from matplotlib.ticker import MaxNLocator
@@ -57,7 +59,7 @@ def save_unique_sample_histogram(counts: Counter, pool_size: int, output_path: P
         figure.subplots_adjust(left=0.15, right=0.97, top=0.96, bottom=0.16)
         axes.bar(range(pool_size + 1), values, color="0.35", edgecolor="0.15", width=0.75)
         axes.set_xticks(range(pool_size + 1))
-        axes.set_xlabel(f"Unique hypotheses among {pool_size} Whisper samples")
+        axes.set_xlabel(f"Unique hypotheses among {pool_size} {recognizer} samples")
         axes.set_ylabel("Utterances")
         axes.yaxis.set_major_locator(MaxNLocator(integer=True))
         axes.grid(axis="y", color="0.9", linewidth=0.5)
@@ -76,7 +78,9 @@ def render(config: dict) -> None:
     counts_path = config["figure_dir"] / "unique_hypotheses_counts.json"
     if sample_status["available"]:
         pool_size = sample_status["sample_pool_size"]
-        save_unique_sample_histogram(unique_counts, pool_size, output_path)
+        save_unique_sample_histogram(
+            unique_counts, pool_size, output_path, config.get("asr_display_name", "Whisper")
+        )
         print(f"Wrote {output_path}")
         counts_path.write_text(json.dumps({
             "utterances": sum(unique_counts.values()),

@@ -18,15 +18,13 @@ done, so a job that runs out of walltime just needs resubmitting.
 
 from __future__ import annotations
 
+import argparse
+import csv
 import json
 import sys
 import time
 from collections import Counter
 from pathlib import Path
-
-import librosa
-import torch
-from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from config import clip_seconds, load_config
@@ -34,6 +32,9 @@ from text import clean_whisper_text, normalize_prediction_for_scoring
 
 
 def load_model(model_id: str):
+    import torch
+    from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
+
     device = "cuda" if torch.cuda.is_available() else "cpu"
     dtype = torch.float16 if torch.cuda.is_available() else torch.float32
 
@@ -99,6 +100,8 @@ def decode_budget(audio_arrays, config) -> int:
 
 
 def transcribe_batch(audio_arrays, processor, model, device, dtype, config) -> list[dict]:
+    import torch
+
     inputs = processor(
         audio_arrays,
         sampling_rate=config["sample_rate"],
@@ -172,9 +175,45 @@ DECODE_SIGNATURE_KEYS = (
 def decode_signature(config: dict, *, raw_samples: bool = False) -> str:
     payload = {key: config[key] for key in DECODE_SIGNATURE_KEYS if key in config}
     payload["decode_method"] = "greedy_plus_sampled_v2"
+    if "pasketti_revision" in config:
+        payload.update(
+            decode_method="pasketti_vllm_per_utterance_seed_v1",
+            revision=config["pasketti_revision"],
+            max_tokens=config["pasketti_max_tokens"],
+        )
     if not raw_samples:
         payload["candidate_selection"] = "first_distinct"
     return json.dumps(payload, sort_keys=True, default=str)
+
+
+def pasketti_config(config: dict) -> dict:
+    from hashlib import sha256
+
+    settings = config["pasketti"]
+    config = dict(
+        config,
+        asr_model_id=settings["model_id"],
+        pasketti_revision=settings["revision"],
+        pasketti_max_tokens=settings["max_tokens"],
+        keep_empty_hypotheses=True,
+        asr_batch_size=settings["batch_size"],
+        asr_display_name="Pasketti Word",
+    )
+    for key in ("data_dir", "work_dir", "results_dir", "figure_dir"):
+        config[key] /= "pasketti-word"
+    data = config["data_dir"]
+    # Keep old decode caches available when sampling settings change.
+    stamp = sha256(decode_signature(config).encode()).hexdigest()[:16]
+    decode_dir = data / "decode" / stamp
+    config.update(
+        nbest_path=decode_dir / "nbest.json",
+        whisper_samples_path=decode_dir / "samples.json",
+        processed_path=data / "processed_gensec.json",
+        dropped_path=data / "dropped_gensec.json",
+        splits_dir=data / "splits",
+        predictions_dir=data / "predictions",
+    )
+    return config
 
 
 def check_decode_signature(config: dict, output_path: Path, cached: int) -> None:
@@ -230,6 +269,8 @@ def check_decode_signature(config: dict, output_path: Path, cached: int) -> None
 
 
 def generate_nbest(config: dict) -> None:
+    pasketti = "pasketti_revision" in config
+    keep_empty = pasketti or config.get("keep_empty_hypotheses", False)
     output_path = config["nbest_path"]
     output_path.parent.mkdir(parents=True, exist_ok=True)
     samples_path = config["whisper_samples_path"]
@@ -250,7 +291,7 @@ def generate_nbest(config: dict) -> None:
         # check_decode_signature() handles - this is not the check that
         # rescues those 49,088 single-candidate clips.
         stale = [uid for uid, entry in results.items()
-                 if len(entry.get("nbest", [])) < config["min_hypotheses"]]
+                 if not keep_empty and len(entry.get("nbest", [])) < config["min_hypotheses"]]
         for uid in stale:
             del results[uid]
         if stale:
@@ -272,16 +313,28 @@ def generate_nbest(config: dict) -> None:
     if metadata.keys() != references.keys():
         raise ValueError("Reference and audio metadata ID sets differ; rerun stage 1")
     # Only the finalized paired rows can schedule Whisper. Never scan the folder.
-    clips = sorted(config["media_dir"] / entry["audio_path"] for entry in metadata.values())
+    selected = config.get("decode_ids", metadata)
+    clips = sorted(config["media_dir"] / metadata[uid]["audio_path"] for uid in selected)
     eligible = {p.stem for p in clips}
+    audio_stamps = {}
+    if pasketti:
+        for path in clips:
+            stat = path.stat()
+            uid = path.stem
+            stamp = [metadata[uid]["audio_path"], stat.st_size, stat.st_mtime_ns]
+            audio_stamps[uid] = stamp
+            if samples.get(uid, {}).get("audio") != stamp:
+                samples.pop(uid, None)
+                results.pop(uid, None)
     removed = len(results.keys() - eligible)
-    results = {uid: entry for uid, entry in results.items() if uid in eligible}
-    samples = {uid: entry for uid, entry in samples.items() if uid in eligible}
+    if not pasketti:
+        results = {uid: entry for uid, entry in results.items() if uid in eligible}
+        samples = {uid: entry for uid, entry in samples.items() if uid in eligible}
     missing_samples = len(results.keys() - samples.keys())
     if missing_samples:
         print(f"Raw samples unavailable for {missing_samples:,} cached clips; "
               "only future decoding can record the original sampling pool")
-    if removed:
+    if removed and not pasketti:
         print(f"Ignoring {removed:,} cached clips outside finalized audio/reference pairs")
     for clip in clips:
         uid = clip.stem
@@ -291,7 +344,7 @@ def generate_nbest(config: dict) -> None:
         hypotheses = unique_hypotheses(
             sample["greedy_text"], sample["sampled_texts"], config["num_return_sequences"]
         )
-        if len(hypotheses) >= config["min_hypotheses"]:
+        if keep_empty or len(hypotheses) >= config["min_hypotheses"]:
             results[uid] = {"1best_text": sample["greedy_text"], "nbest": hypotheses}
 
     # Longest-clip-wins is how the decode budget is set, so group similar
@@ -305,8 +358,19 @@ def generate_nbest(config: dict) -> None:
         save()
         return
 
-    processor, model, device, dtype = load_model(config["asr_model_id"])
-    torch.manual_seed(config["seed"])
+    import librosa
+    import torch
+
+    if pasketti:
+        from pasketti import load_decoder
+
+        decode = load_decoder(config)
+    else:
+        processor, model, device, dtype = load_model(config["asr_model_id"])
+        torch.manual_seed(config["seed"])
+
+        def decode(audio, ids):
+            return transcribe_batch(audio, processor, model, device, dtype, config)
 
     started = time.perf_counter()
     done = 0
@@ -326,13 +390,15 @@ def generate_nbest(config: dict) -> None:
                 "greedy_text": entry["1best_text"],
                 "sampled_texts": entry.pop("sampled_texts"),
             }
+            if pasketti:
+                samples[utterance_id]["audio"] = audio_stamps[utterance_id]
             results[utterance_id] = entry
             done += 1
 
         failure = None
         try:
             for utterance_id, entry in zip(
-                batch_ids, transcribe_batch(batch_audio, processor, model, device, dtype, config)
+                batch_ids, decode(batch_audio, batch_ids), strict=True
             ):
                 record(utterance_id, entry)
         except Exception as error:
@@ -344,7 +410,7 @@ def generate_nbest(config: dict) -> None:
         # is no memory to retry into and all the singles fail too. Leaving the
         # block drops those references; empty_cache then returns the blocks.
         if failure is not None:
-            if device == "cuda":
+            if torch.cuda.is_available():
                 torch.cuda.empty_cache()
             print(f"[batch failed, retrying singly] {failure}")
 
@@ -352,12 +418,12 @@ def generate_nbest(config: dict) -> None:
                 try:
                     record(
                         utterance_id,
-                        transcribe_batch([audio], processor, model, device, dtype, config)[0],
+                        decode([audio], [utterance_id])[0],
                     )
                 except Exception as inner:
                     failed += 1
                     print(f"[skip] {utterance_id}: {type(inner).__name__}: {inner}")
-                    if device == "cuda":
+                    if torch.cuda.is_available():
                         torch.cuda.empty_cache()
 
         batch_ids, batch_audio = [], []
@@ -390,6 +456,10 @@ def generate_nbest(config: dict) -> None:
 
     flush()
     save()
+    if pasketti and eligible - results.keys():
+        raise RuntimeError(f"Pasketti hypotheses missing for {len(eligible - results.keys()):,} clips")
+    if failed and config.get("require_decode_success"):
+        raise RuntimeError(f"Whisper decoding failed for {failed:,} clips")
 
     elapsed = time.perf_counter() - started
     print(f"Transcribed:        {done:,}")
@@ -405,4 +475,13 @@ def main(config: dict | None = None) -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pasketti-manifest", type=Path)
+    parser.add_argument("--config", type=Path)
+    args = parser.parse_args()
+    config = load_config(args.config)
+    if args.pasketti_manifest:
+        config = pasketti_config(config)
+        with args.pasketti_manifest.open(encoding="utf-8", newline="") as handle:
+            config["decode_ids"] = [row["id"] for row in csv.DictReader(handle)]
+    main(config)

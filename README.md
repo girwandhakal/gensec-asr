@@ -52,6 +52,33 @@ processed examples, training settings, and partition membership. Changes to
 training or validation invalidate the model checkpoint. Predictions also
 depend on the test partition and inference settings.
 
+### Compare Whisper Medium and Pasketti Word
+
+```bash
+sbatch bash_scripts/train.sh both
+```
+
+Use `sbatch bash_scripts/train.sh pasketti` for Pasketti Word only. The default
+`sbatch bash_scripts/train.sh` still runs Whisper and writes reports directly
+under `evaluation_results/`. A combined run writes complete report sets to
+`evaluation_results/whisper-medium/` and `evaluation_results/pasketti-word/`,
+then publishes `evaluation_results/comparison.csv` after checking both runs
+against the same held-out utterances and references. The CSV reports 1-best,
+corrected and oracle WER, gains, shared counts, and artifact fingerprints.
+
+Both recognizers use the same child partitions and correction settings. The
+comparison reuses saved Whisper partitions when available and validates their
+references and child boundaries. It reuses compatible Whisper hypotheses,
+FLAN-T5 checkpoints, and predictions at their existing paths. Pasketti keeps its
+own hypotheses and predictions in `data/pasketti-word/`, checkpoints in
+`work_directory/pasketti-word/`, and figures in `figure/pasketti-word/`.
+The entry point creates a separate `gensec_pasketti` environment for the pinned
+Linux GPU decoder. Its first run downloads the checkpoint from Hugging Face.
+
+Pasketti's published training corpora include some evaluation corpora, including
+ENNI and Ellis Weismer. Check overlap at the speaker or recording level before
+interpreting the comparison as a clean test of generalization.
+
 ## Layout
 
 ```text

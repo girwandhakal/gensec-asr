@@ -35,6 +35,7 @@ from transformers import (
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from child_splits import ChildSplits, make_splits, split_fingerprint, write_splits
 from config import ZERO_SHOT, load_config, predictions_path
+from reference_io import read_prediction_rows
 from text import collapse_whitespace
 
 INSTRUCTION = """You are reviewing automatic speech recognition (ASR) transcripts.
@@ -80,7 +81,7 @@ def load_examples(config: dict) -> pd.DataFrame:
         hypotheses = list(dict.fromkeys(hypotheses))
 
         if len(hypotheses) >= config["min_hypotheses"] or (
-            "pasketti_revision" in config and not hypotheses
+            config.get("keep_empty_hypotheses") and not hypotheses
         ):
             rows.append({"id": example["id"], "input": hypotheses, "output": target})
 
@@ -342,6 +343,16 @@ def predictions_are_current(config: dict, expected: dict) -> bool:
     return saved == expected
 
 
+def predictions_match_test(config: dict, test: pd.DataFrame) -> bool:
+    try:
+        rows = read_prediction_rows(predictions_path(config))
+    except ValueError:
+        return False
+    observed = {row["id"]: row["truth"] for row in rows if row["prediction"] is not None}
+    wanted = dict(test[["id", "output"]].itertuples(index=False, name=None))
+    return len(rows) == len(observed) and observed == wanted
+
+
 def main(config: dict | None = None, partitions: ChildSplits | None = None) -> None:
     config = config or load_config()
 
@@ -367,7 +378,9 @@ def main(config: dict | None = None, partitions: ChildSplits | None = None) -> N
     checkpoint_signature = training_signature(config, splits)
     prediction_signature = inference_signature(config, checkpoint_signature, splits.test)
 
-    if predictions_are_current(config, prediction_signature):
+    if predictions_are_current(config, prediction_signature) and (
+        partitions is None or predictions_match_test(config, splits.test)
+    ):
         print(f"Using existing predictions: {predictions_path(config)}")
         return
 

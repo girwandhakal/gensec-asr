@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-14
+
+- Add a cache-aware comparison of Whisper Medium and Pasketti Word with fixed
+  child partitions, independent FLAN-T5 checkpoints, and side-by-side WER
+  reports. Keep the default Whisper run and its artifact paths.
+
 ## 2026-12-13
 
 - Use the Transformers default linear learning-rate decay for FLAN-T5

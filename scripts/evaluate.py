@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import GENSEC_SYSTEM, clip_seconds, load_config, predictions_path
+from config import GENSEC_SYSTEM, baseline_system, clip_seconds, load_config, predictions_path
 from reference_io import read_prediction_rows
 from statistical_analysis import child_metrics
 from statistical_analysis.bootstrap import bootstrap_pooled_wer, format_pooled
@@ -161,7 +161,7 @@ def collect_systems(config: dict, nbest: dict) -> dict[str, list[tuple[str, str,
             raise ValueError(f"Missing paired prediction for {uid}")
 
     systems = {
-        "whisper_1best": [(row["id"], row["truth"], nbest[row["id"]]["1best_text"]) for row in rows],
+        baseline_system(config): [(row["id"], row["truth"], nbest[row["id"]]["1best_text"]) for row in rows],
         GENSEC_SYSTEM: [(row["id"], row["truth"], row["prediction"]) for row in rows],
     }
 
@@ -231,7 +231,7 @@ def reference_length_metrics(systems: dict) -> list[dict]:
     return buckets
 
 
-def corpus_metrics(systems: dict, metadata: dict) -> list[dict]:
+def corpus_metrics(systems: dict, metadata: dict, baseline_key="whisper_1best") -> list[dict]:
     """Pool word errors within corpus and count all contributing test children."""
     grouped = {}
     for name, triples in systems.items():
@@ -244,7 +244,7 @@ def corpus_metrics(systems: dict, metadata: dict) -> list[dict]:
 
     rows = []
     for corpus, subsets in sorted(grouped.items()):
-        children = {metadata[row[0]]["child_id"] for row in subsets["whisper_1best"]}
+        children = {metadata[row[0]]["child_id"] for row in subsets[baseline_key]}
         scores = {name: score(triples) for name, triples in subsets.items()}
         rows.append({"corpus": corpus, "children": len(children), "systems": scores})
 
@@ -254,6 +254,7 @@ def corpus_metrics(systems: dict, metadata: dict) -> list[dict]:
 def main(config: dict | None = None) -> None:
     config = config or load_config()
 
+    baseline_key = baseline_system(config)
     predictions = predictions_path(config)
     if not predictions.is_file():
         raise SystemExit(f"Missing predictions: {predictions}")
@@ -266,9 +267,9 @@ def main(config: dict | None = None) -> None:
 
     metadata = json.loads(config["metadata_path"].read_text(encoding="utf-8"))
     children = child_metrics.aggregate_child_errors(
-        systems["whisper_1best"], systems[GENSEC_SYSTEM], metadata
+        systems[baseline_key], systems[GENSEC_SYSTEM], metadata
     )
-    for prefix, system in (("whisper", "whisper_1best"), ("gensec", GENSEC_SYSTEM)):
+    for prefix, system in (("whisper", baseline_key), ("gensec", GENSEC_SYSTEM)):
         if (
             children.n_utterances.sum() != results[system]["utterances"]
             or children.ref_words.sum() != results[system]["reference_words"]
@@ -289,7 +290,7 @@ def main(config: dict | None = None) -> None:
         "confidence": 1 - settings["alpha"],
         "seed": config["seed"],
         "interval": "percentile-linear",
-        "systems": ["whisper_1best", GENSEC_SYSTEM],
+        "systems": [baseline_key, GENSEC_SYSTEM],
     }
     scoring = child_metrics.provenance(config, predictions)
 
@@ -308,13 +309,13 @@ def main(config: dict | None = None) -> None:
         )
 
     # Positive means fewer errors than the raw ASR baseline - the whole point.
-    baseline = results["whisper_1best"]["wer"]
+    baseline = results[baseline_key]["wer"]
     for name, result in results.items():
-        if name != "whisper_1best" and baseline:
+        if name != baseline_key and baseline:
             reduction = (baseline - result["wer"]) / baseline
             verdict = "better" if reduction > 0 else "worse"
             lines.append(
-                f"\n{name} vs whisper_1best: {reduction:+.2%} relative WER reduction ({verdict})"
+                f"\n{name} vs {baseline_key}: {reduction:+.2%} relative WER reduction ({verdict})"
             )
 
     lines += ["", *format_pooled(significance_summary, method)]
@@ -336,7 +337,7 @@ def main(config: dict | None = None) -> None:
     lines.append(f"{'':<28}{'utts':>8}{'WER':>10}{'exact':>10}")
     length_metrics = reference_length_metrics(systems)
     for bucket in length_metrics:
-        if not bucket["systems"]["whisper_1best"]["utterances"]:
+        if not bucket["systems"][baseline_key]["utterances"]:
             continue
 
         lines.append(bucket["label"])
@@ -385,7 +386,7 @@ def main(config: dict | None = None) -> None:
     report = "\n".join(lines)
     metrics = results.copy()
     metrics["by_reference_length"] = length_metrics
-    metrics["by_corpus"] = corpus_metrics(systems, metadata)
+    metrics["by_corpus"] = corpus_metrics(systems, metadata, baseline_key)
     output = config["results_dir"] / "analysis"
     output.mkdir(parents=True, exist_ok=True)
     path = output / "child_error_totals.csv"

@@ -8,7 +8,7 @@ def render(config: dict) -> None:
     steps = [
         "Acquire CHILDES data from TalkBank",
         "Clean utterances and prepare audio clips",
-        "Transcribe audio with Whisper",
+        f"Transcribe audio with {config.get('asr_display_name', 'Whisper')}",
         "Build the correction dataset",
         "Create training, validation, and test splits",
         "Fine-tune the LLM",
