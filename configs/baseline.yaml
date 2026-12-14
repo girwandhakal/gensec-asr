@@ -48,10 +48,6 @@ num_beams: 10
 no_repeat_ngram_size: 0  # 0 = disabled (standard HF default)
 repetition_penalty: 1.0  # 1.0 = disabled (standard HF default)
 
-# Pure text-conditioned hypothesis length bounding (derived from train split 99th percentile)
-generation_length_slack: 1.5  # Longest-hypothesis length multiplier
-generation_token_headroom: 4  # Empirical additive token headroom (99.3% train coverage)
-
 # Child splits stratified by LT/TD
 test_size: 0.2
 eval_size: 0.10  # Validation fraction of children, stratified by group and corpus

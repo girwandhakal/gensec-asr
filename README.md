@@ -112,11 +112,8 @@ them (1%). A stage that damages 1% of correct human transcripts cannot pay for
 itself at a 0.34% intervention rate, so it was deleted rather than tuned.
 
 Current evaluation scores the raw FLAN text after whitespace cleanup. The
-decoder uses standard Hugging Face Seq2Seq generation bounded by the longest input
-hypothesis (`1.5 * longest_hyp_tokens + 4`, derived from the 99th percentile of
-the training split) up to `max_target_length`
-without duration-based audio clamping or n-gram repetition bans that would penalize
-child speech disfluencies. Whisper 1-best is scored with the same text normalization.
+decoder applies a fixed maximum of `max_target_length` new tokens per utterance
+(128 by default). Whisper 1-best is scored with the same text normalization.
 
 ## The data
 

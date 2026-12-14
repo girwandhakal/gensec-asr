@@ -198,35 +198,11 @@ def fine_tune(splits: ChildSplits, tokenizer, config, checkpoint_signature: str)
     return model
 
 
-def hypothesis_length_cap(batch: list[dict], tokenizer, config: dict) -> int:
-    """Bounding output tokens based strictly on the longest hypothesis in the batch.
-
-    Eliminates audio duration leakage while preventing degenerate beam search
-    repetition loops. Parameters are derived from the 99th percentile of
-    reference expansions on the training split.
-    """
-    longest = max(
-        (
-            len(tokenizer(text, add_special_tokens=False)["input_ids"])
-            for example in batch
-            for text in example["input"]
-        ),
-        default=0,
-    )
-    slack = config.get("generation_length_slack", 1.5)
-    headroom = config.get("generation_token_headroom", 4)
-    cap = int(longest * slack) + headroom
-    return min(max(headroom, cap), config["max_target_length"])
-
-
 def run_inference(model, tokenizer, test_frame, config) -> None:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model.to(device).eval()
 
-    # Batch examples of similar hypothesis length together. The cap below is
-    # one number for the whole batch, so grouping similar-length inputs prevents
-    # longer hypotheses from inflating the generation ceiling for shorter ones.
-    # Sorting by sequence length also minimizes attention padding.
+    # Batch examples of similar hypothesis length to reduce padding.
     tests = sorted(
         test_frame.to_dict("records"),
         key=lambda e: max((len(h.split()) for h in e["input"]), default=0),
@@ -255,7 +231,7 @@ def run_inference(model, tokenizer, test_frame, config) -> None:
         ).to(device)
 
         generate_kwargs = {
-            "max_new_tokens": hypothesis_length_cap(batch, tokenizer, config),
+            "max_new_tokens": config["max_target_length"],
             "num_beams": config["num_beams"],
             "do_sample": False,
         }
@@ -310,8 +286,6 @@ INFERENCE_SIGNATURE_KEYS = (
     "num_beams",
     "no_repeat_ngram_size",
     "repetition_penalty",
-    "generation_length_slack",
-    "generation_token_headroom",
     "generation_batch_size",
 )
 
@@ -345,6 +319,7 @@ def inference_signature(config: dict, checkpoint_signature: str, test: pd.DataFr
     payload["mode"] = ZERO_SHOT
     payload["training_signature"] = checkpoint_signature
     payload["prediction_format"] = "raw_model_output_v2"
+    payload["generation_length_policy"] = "fixed_max_target_length_v1"
     payload["test_ids_sha256"] = split_fingerprint(test)
     return payload
 

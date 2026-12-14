@@ -2,6 +2,9 @@
 
 ## 2026-12-13
 
+- Restore a fixed maximum of 128 new tokens for FLAN-T5 inference. Use the
+  prediction signature to refresh outputs generated with the adaptive limit.
+
 - Set the FLAN-T5 peak learning rate to `5.0e-5` to match the full fine-tuning
   setting reported in FlanEC. Use ten beams for FLAN-T5 inference. The training
   and inference signatures invalidate caches affected by these settings.
