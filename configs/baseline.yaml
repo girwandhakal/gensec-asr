@@ -38,11 +38,11 @@ gensec_model_id: google/flan-t5-base
 max_source_length: 512
 max_target_length: 128
 num_train_epochs: 10
-learning_rate: 3.0e-5
+learning_rate: 5.0e-5
 train_batch_size: 8
 eval_batch_size: 16
 generation_batch_size: 4  # Beam-search batch size
-num_beams: 8
+num_beams: 10
 
 # Generation controls (standard Hugging Face Seq2Seq defaults)
 no_repeat_ngram_size: 0  # 0 = disabled (standard HF default)

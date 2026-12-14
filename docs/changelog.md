@@ -2,6 +2,10 @@
 
 ## 2026-12-13
 
+- Set the FLAN-T5 peak learning rate to `5.0e-5` to match the full fine-tuning
+  setting reported in FlanEC. Use ten beams for FLAN-T5 inference. The training
+  and inference signatures invalidate caches affected by these settings.
+
 - Ask FLAN-T5 to copy exactly one listed Whisper hypothesis verbatim. Invalidate
   checkpoints and predictions that used the previous prompt.
 
