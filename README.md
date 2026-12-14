@@ -5,12 +5,11 @@ internally and you keep the top one — but on child speech, which is disfluent
 and off-distribution, the correct word is often sitting in a candidate that was
 discarded.
 
-This project keeps the top 5 candidates per utterance and trains a language
-model (FLAN-T5) to read all of them and write the correct transcript, then
-measures whether that beats the raw ASR output. That lets the corrector do
-three things the acoustic model cannot: prefer the reading most hypotheses
-agree on, splice the right words out of different candidates, and fall back on
-what English usually sounds like.
+This project keeps the greedy Whisper baseline and up to four distinct sampled
+alternatives per utterance. During fine-tuning and inference, the prompt asks
+FLAN-T5 to copy one hypothesis verbatim. Fine-tuning uses human transcripts as
+targets, and inference uses beam search, which can return text outside the list.
+We compare the generated transcript with the Whisper baseline.
 
 ## Running it
 
@@ -288,7 +287,6 @@ are rebuilt on the next full run. The Whisper cache is reusable.
 Left out to keep the first result interpretable:
 
 - **No reranking or ensembling** across multiple ASR models.
-- **No prompt engineering beyond the three ICL modes** already implemented.
 - **No hyperparameter search.** One fine-tune at the config's settings.
 - **No audio acquisition.** That is `asr-dataset-pipelines`' job; this reads a
   directory.

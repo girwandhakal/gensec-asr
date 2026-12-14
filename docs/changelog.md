@@ -2,6 +2,9 @@
 
 ## 2026-12-13
 
+- Ask FLAN-T5 to copy exactly one listed Whisper hypothesis verbatim. Invalidate
+  checkpoints and predictions that used the previous prompt.
+
 - Compute train, validation, and test membership once and save each partition
   separately. Include ordered partition IDs in model and prediction signatures
   so membership changes invalidate stale caches even when row counts match.
