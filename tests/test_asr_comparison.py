@@ -71,14 +71,32 @@ def test_run_modes_use_canonical_whisper_paths_and_frozen_splits(experiment, mon
         media = experiment["media_dir"]
         assert f"{media}:{media}:ro" in check
         assert "CUDA_VISIBLE_DEVICES=0" in check
-        assert check[-2] == "-c"
-        assert decode[:-5] == check[:-2]
+        assert check[-3] == "-c"
+        assert check[-1] == str(media)
+        assert decode[:-5] == check[:-3]
         assert decode[-4] == "--pasketti-manifest"
         pasketti, partitions = scores[-1]
         assert pasketti["results_dir"] == experiment["results_dir"] / "pasketti-word"
         assert pasketti["decode_ids"] == [f"{name}_0_1000_1" for name in comparison.PARTITIONS]
         if mode == "both":
             assert scores[0][1] is partitions
+
+
+def test_startup_check_exits_before_pipeline_stages(experiment, monkeypatch, capsys):
+    monkeypatch.setenv("GENSEC_PASKETTI_RUNTIME", "apptainer")
+    monkeypatch.setenv("GENSEC_PASKETTI_IMAGE", "/images/pasketti.sif")
+    monkeypatch.setattr(sys, "argv", ["run_pipeline.py", "both", "--check"])
+    monkeypatch.setattr(run_pipeline, "load_config", lambda: experiment)
+    calls = []
+    monkeypatch.setattr(run_pipeline.subprocess, "run", lambda args, *, check: calls.append(args))
+    monkeypatch.setattr(run_pipeline.build_reference_map, "main",
+                        lambda _: pytest.fail("Startup check entered the pipeline"))
+
+    run_pipeline.main()
+
+    assert len(calls) == 1
+    assert "torch.zeros(1, device='cuda').item()" in calls[0][-2]
+    assert "GENSEC STARTUP CHECK PASSED" in capsys.readouterr().out
 
 
 def test_cached_whisper_raw_samples_rebuild_nbest_without_loading_model(experiment):

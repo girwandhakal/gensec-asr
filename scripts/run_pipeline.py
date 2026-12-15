@@ -108,7 +108,7 @@ def pasketti_python(media_dir: Path) -> list[str]:
     return [*command, image, "python3", "-s", "-u"]
 
 
-def run(mode, config):
+def run(mode, config, *, check_only=False):
     if not config["media_dir"].is_dir():
         raise SystemExit(f"Media directory not found: {config['media_dir']}")
 
@@ -120,12 +120,20 @@ def run(mode, config):
         print("===== PASKETTI CUDA DEPENDENCY CHECK =====", flush=True)
         subprocess.run([
             *decoder_python, "-c",
+            "import sys\n"
+            "from pathlib import Path\n"
             "import torch\n"
-            "torch.cuda.init()\n"
+            "torch.zeros(1, device='cuda').item()\n"
             "import vllm._C\n"
             "from qwen_asr import Qwen3ASRModel\n"
-            "print('Pasketti GPU:', torch.cuda.get_device_name(0))",
+            "if not Path(sys.argv[1]).is_dir():\n"
+            "    raise SystemExit(f'Media directory is missing inside the Pasketti container: {sys.argv[1]}')\n"
+            "print('Pasketti GPU:', torch.cuda.get_device_name(0), '| PyTorch CUDA:', torch.version.cuda)",
+            str(config["media_dir"]),
         ], check=True)
+    if check_only:
+        print("===== GENSEC STARTUP CHECK PASSED =====", flush=True)
+        return
     with stage(1, "IMPORT FINALIZED AUDIO/REFERENCE PAIRS"):
         build_reference_map.main(config)
 
@@ -172,8 +180,9 @@ def run(mode, config):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", nargs="?", default="whisper", choices=("whisper", "pasketti", "both"))
+    parser.add_argument("--check", action="store_true", help="Check startup and exit before any pipeline stage")
     args = parser.parse_args()
-    run(args.mode, load_config())
+    run(args.mode, load_config(), check_only=args.check)
 
 
 if __name__ == "__main__":

@@ -33,7 +33,7 @@ LOG_FILE="$PROJECT_ROOT/training.txt"
 MODE="${1:-whisper}"
 case "$MODE" in
     whisper|pasketti|both) ;;
-    *) echo "Usage: $0 [whisper|pasketti|both]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [whisper|pasketti|both] [--check]" >&2; exit 2 ;;
 esac
 
 # Slurm already sends both streams to the log. This makes a direct
@@ -69,6 +69,7 @@ if [ "$MODE" != "whisper" ]; then
     fi
     GENSEC_PASKETTI_RUNTIME="$(command -v apptainer || command -v singularity)"
     export GENSEC_PASKETTI_RUNTIME
+    "$GENSEC_PASKETTI_RUNTIME" --version
     image_key="$(sha256sum envs/pasketti.def envs/pasketti-requirements.txt | sha256sum | cut -c1-16)"
     export GENSEC_PASKETTI_IMAGE="$PROJECT_ROOT/work_directory/pasketti-${image_key}.sif"
     if [ ! -f "$GENSEC_PASKETTI_IMAGE" ]; then
@@ -103,6 +104,6 @@ echo "===== DEPENDENCY CHECK ====="
 python -c "import torch, transformers, datasets, pyarrow, numpy, librosa, pandas, sklearn, yaml, scipy, statsmodels, matplotlib; assert torch.cuda.is_available(), 'CUDA GPU required'; print('GPU:', torch.cuda.get_device_name(0)); print('Transformers:', transformers.__version__); print('PyArrow:', pyarrow.__version__, 'NumPy:', numpy.__version__)"
 
 echo "===== PYTHON PIPELINE ====="
-python -u "$PROJECT_ROOT/scripts/run_pipeline.py" "$MODE"
+python -u "$PROJECT_ROOT/scripts/run_pipeline.py" "$MODE" "${@:2}"
 
 echo "Finished: $(date)"

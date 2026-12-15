@@ -2,9 +2,14 @@ Bootstrap: docker
 From: docker.io/vllm/vllm-openai@sha256:48a03c91eaa04fb7e71c77121a85e661d62de1b2207edf591aea6a05d779f9ef
 
 %files
-    envs/pasketti-requirements.txt /tmp/pasketti-requirements.txt
+    envs/pasketti-requirements.txt /opt/pasketti-requirements.txt
 
 %post
     set -e
-    python3 -m pip install --no-cache-dir -r /tmp/pasketti-requirements.txt
-    rm /tmp/pasketti-requirements.txt
+    # Apptainer can mount host /tmp over the image's /tmp during the build.
+    requirements=/opt/pasketti-requirements.txt
+    if [ ! -s "$requirements" ]; then
+        echo "Pasketti build input is missing or empty: $requirements" >&2
+        exit 1
+    fi
+    python3 -s -m pip install --no-cache-dir -r "$requirements"

@@ -75,10 +75,27 @@ own hypotheses and predictions in `data/pasketti-word/`, checkpoints in
 Pasketti runs in an Apptainer or Singularity container built from the official
 vLLM 0.14.0 CUDA image. The runtime needs to support unprivileged builds with
 `--fakeroot`. The first Pasketti job builds the image under
-`work_directory/`, checks CUDA on the assigned GPU, and downloads the model
-checkpoint from Hugging Face. Later jobs reuse the image. If the build runs out
-of temporary space, set `APPTAINER_TMPDIR` or `SINGULARITY_TMPDIR` to a
-writable scratch directory before submitting.
+`work_directory/`. Later jobs reuse the image keyed by the recipe and
+requirements. During the build the requirements file lives under `/opt`,
+outside the temporary paths Apptainer can mount from the host.
+
+After changing the container or GPU environment, submit a startup check from
+the HPC checkout before a full run:
+
+```bash
+sbatch --time=00:30:00 --output='startup-%j.log' --error='startup-%j.log' bash_scripts/train.sh both --check
+```
+
+The check builds or reuses the same image, verifies the Python dependencies,
+runs a CUDA operation in the Pasketti container, and checks that the media
+directory is visible inside it. Look for `GENSEC STARTUP CHECK PASSED` in the
+job log. The check stops before model downloads, decoding, or training. To
+inspect the completed job, run `sacct -j JOB_ID --format=JobID,State,ExitCode,Elapsed`.
+
+If the build runs out of temporary space, set `APPTAINER_TMPDIR` or
+`SINGULARITY_TMPDIR` to a writable scratch directory with room for the unpacked
+image before submitting. A full Pasketti run downloads the checkpoint from
+Hugging Face on first use.
 
 Pasketti's published training corpora include some evaluation corpora, including
 ENNI and Ellis Weismer. Check overlap at the speaker or recording level before
