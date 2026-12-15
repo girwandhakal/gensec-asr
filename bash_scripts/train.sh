@@ -58,13 +58,24 @@ source "$(conda info --base)/etc/profile.d/conda.sh"
 mkdir -p "$PROJECT_ROOT/work_directory"
 exec 9>"$PROJECT_ROOT/work_directory/.pipeline.lock"
 flock -n 9 || { echo "Another GenSEC run is using this checkout." >&2; exit 1; }
+cd "$PROJECT_ROOT"
 
 if [ "$MODE" != "whisper" ]; then
-    if ! conda env list | awk '{print $1}' | grep -qx gensec_pasketti; then
-        conda create -y -n gensec_pasketti python=3.11 pip
+    if ! command -v apptainer >/dev/null && ! command -v singularity >/dev/null; then
+        module load apptainer 2>/dev/null || module load singularity 2>/dev/null || {
+            echo "Pasketti requires Apptainer or Singularity. Check the available modules with module avail." >&2
+            exit 1
+        }
     fi
-    if ! conda run -n gensec_pasketti python -c 'from importlib.metadata import version; assert all(version(p) == v for p, v in [("qwen-asr", "0.0.6"), ("vllm", "0.14.0"), ("transformers", "4.57.6"), ("torch", "2.9.1")])' >/dev/null 2>&1; then
-        conda run -n gensec_pasketti python -m pip install -r "$PROJECT_ROOT/envs/pasketti-requirements.txt"
+    GENSEC_PASKETTI_RUNTIME="$(command -v apptainer || command -v singularity)"
+    export GENSEC_PASKETTI_RUNTIME
+    image_key="$(sha256sum envs/pasketti.def envs/pasketti-requirements.txt | sha256sum | cut -c1-16)"
+    export GENSEC_PASKETTI_IMAGE="$PROJECT_ROOT/work_directory/pasketti-${image_key}.sif"
+    if [ ! -f "$GENSEC_PASKETTI_IMAGE" ]; then
+        echo "===== BUILDING PASKETTI CONTAINER ====="
+        pending_image="${GENSEC_PASKETTI_IMAGE%.sif}.partial.sif"
+        "$GENSEC_PASKETTI_RUNTIME" build --fakeroot --force "$pending_image" envs/pasketti.def
+        mv "$pending_image" "$GENSEC_PASKETTI_IMAGE"
     fi
 fi
 
@@ -87,7 +98,6 @@ export OMP_NUM_THREADS=8
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export MKL_NUM_THREADS=8
 export PYTHONPATH="$PROJECT_ROOT${PYTHONPATH:+:$PYTHONPATH}"
-cd "$PROJECT_ROOT"
 
 echo "===== DEPENDENCY CHECK ====="
 python -c "import torch, transformers, datasets, pyarrow, numpy, librosa, pandas, sklearn, yaml, scipy, statsmodels, matplotlib; assert torch.cuda.is_available(), 'CUDA GPU required'; print('GPU:', torch.cuda.get_device_name(0)); print('Transformers:', transformers.__version__); print('PyArrow:', pyarrow.__version__, 'NumPy:', numpy.__version__)"

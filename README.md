@@ -72,8 +72,13 @@ references and child boundaries. It reuses compatible Whisper hypotheses,
 FLAN-T5 checkpoints, and predictions at their existing paths. Pasketti keeps its
 own hypotheses and predictions in `data/pasketti-word/`, checkpoints in
 `work_directory/pasketti-word/`, and figures in `figure/pasketti-word/`.
-The entry point creates a separate `gensec_pasketti` environment for the pinned
-Linux GPU decoder. Its first run downloads the checkpoint from Hugging Face.
+Pasketti runs in an Apptainer or Singularity container built from the official
+vLLM 0.14.0 CUDA image. The runtime needs to support unprivileged builds with
+`--fakeroot`. The first Pasketti job builds the image under
+`work_directory/`, checks CUDA on the assigned GPU, and downloads the model
+checkpoint from Hugging Face. Later jobs reuse the image. If the build runs out
+of temporary space, set `APPTAINER_TMPDIR` or `SINGULARITY_TMPDIR` to a
+writable scratch directory before submitting.
 
 Pasketti's published training corpora include some evaluation corpora, including
 ENNI and Ellis Weismer. Check overlap at the speaker or recording level before

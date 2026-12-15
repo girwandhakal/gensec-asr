@@ -1,0 +1,10 @@
+Bootstrap: docker
+From: docker.io/vllm/vllm-openai@sha256:48a03c91eaa04fb7e71c77121a85e661d62de1b2207edf591aea6a05d779f9ef
+
+%files
+    envs/pasketti-requirements.txt /tmp/pasketti-requirements.txt
+
+%post
+    set -e
+    python3 -m pip install --no-cache-dir -r /tmp/pasketti-requirements.txt
+    rm /tmp/pasketti-requirements.txt

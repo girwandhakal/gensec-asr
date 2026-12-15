@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import gc
+import os
 import shutil
 import subprocess
 import time
@@ -21,7 +22,7 @@ import evaluate
 import generate_figures
 import generate_nbest
 import run_analysis
-from config import load_config, recognizer_label
+from config import PROJECT_ROOT, load_config, recognizer_label
 
 REPORTS = ("metrics.json", "wer_report.txt", "analysis", "config_used.yaml")
 
@@ -92,6 +93,21 @@ def fit_and_score(config, history, partitions=None):
             (pending / filename).replace(results / filename)
 
 
+def pasketti_python(media_dir: Path) -> list[str]:
+    runtime = os.environ.get("GENSEC_PASKETTI_RUNTIME")
+    image = os.environ.get("GENSEC_PASKETTI_IMAGE")
+    if not runtime or not image:
+        raise SystemExit("Start Pasketti with bash_scripts/train.sh to prepare its container.")
+
+    command = [
+        runtime, "exec", "--nv", "--cleanenv",
+        "--bind", str(PROJECT_ROOT), "--bind", f"{media_dir}:{media_dir}:ro",
+    ]
+    if "CUDA_VISIBLE_DEVICES" in os.environ:
+        command.extend(["--env", f"CUDA_VISIBLE_DEVICES={os.environ['CUDA_VISIBLE_DEVICES']}"])
+    return [*command, image, "python3", "-s", "-u"]
+
+
 def run(mode, config):
     if not config["media_dir"].is_dir():
         raise SystemExit(f"Media directory not found: {config['media_dir']}")
@@ -99,6 +115,17 @@ def run(mode, config):
     results = config["results_dir"]
     history = results.parent / "evaluation_history"
     print(f"Media: {config['media_dir']} | Run: {mode}")
+    if mode != "whisper":
+        decoder_python = pasketti_python(config["media_dir"])
+        print("===== PASKETTI CUDA DEPENDENCY CHECK =====", flush=True)
+        subprocess.run([
+            *decoder_python, "-c",
+            "import torch\n"
+            "torch.cuda.init()\n"
+            "import vllm._C\n"
+            "from qwen_asr import Qwen3ASRModel\n"
+            "print('Pasketti GPU:', torch.cuda.get_device_name(0))",
+        ], check=True)
     with stage(1, "IMPORT FINALIZED AUDIO/REFERENCE PAIRS"):
         build_reference_map.main(config)
 
@@ -128,8 +155,7 @@ def run(mode, config):
         torch.cuda.empty_cache()
         with stage(2, f"GENERATE {recognizer_label(pasketti).upper()} N-BEST"):
             subprocess.run([
-                "conda", "run", "--no-capture-output", "-n", "gensec_pasketti",
-                "python", "-u", str(Path(generate_nbest.__file__).resolve()),
+                *decoder_python, str(Path(generate_nbest.__file__).resolve()),
                 "--pasketti-manifest", str(manifest), "--config", str(config["config_path"]),
             ], check=True)
         pasketti["decode_ids"] = [uid for part in partitions for uid in part["id"]]

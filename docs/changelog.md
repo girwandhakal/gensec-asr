@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-15
+
+- Run Pasketti in the official vLLM CUDA image with a startup GPU check to
+  avoid compiling vLLM on the cluster when the host cannot use its Linux wheel.
+
 ## 2026-12-14
 
 - Restore an adaptive FLAN-T5 output limit based on 1.5 times the longest
