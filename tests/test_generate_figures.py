@@ -170,8 +170,8 @@ class FigureTests(unittest.TestCase):
 
             outputs = {
                 "figure_1_pipeline_overview.png": ((2100, 2060), 400),
-                "figure_2_dataset_selection_flow.png": ((3000, 1050), 300),
-                "figure_3_whisper_decoding.png": ((2900, 2660), 400),
+                "figure_2_dataset_selection_flow.png": ((3750, 1440), 300),
+                "figure_3_whisper_decoding.png": ((3360, 3300), 400),
                 "figure_4_wer_by_reference_length.png": ((4320, 2700), 600),
                 "figure_5_word_errors_by_type.png": ((4320, 2040), 600),
                 "figure_6_wer_change_by_corpus.png": ((4320, 2040), 600),

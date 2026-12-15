@@ -41,6 +41,9 @@ def experiment(tmp_path):
 @pytest.mark.parametrize("mode", ["whisper", "pasketti", "both"])
 def test_run_modes_use_canonical_whisper_paths_and_frozen_splits(experiment, monkeypatch, mode):
     calls = []
+    monkeypatch.setenv("GENSEC_PASKETTI_RUNTIME", "apptainer")
+    monkeypatch.setenv("GENSEC_PASKETTI_IMAGE", "/images/pasketti.sif")
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0")
     monkeypatch.setitem(sys.modules, "torch", SimpleNamespace(cuda=SimpleNamespace(empty_cache=lambda: None)))
     monkeypatch.setattr(run_pipeline.build_reference_map, "main", lambda _: None)
     monkeypatch.setattr(generate_nbest, "main", lambda cfg: calls.append(("whisper", cfg)))
@@ -51,7 +54,8 @@ def test_run_modes_use_canonical_whisper_paths_and_frozen_splits(experiment, mon
     run_pipeline.run(mode, experiment)
     scores = [value for name, value in calls if name == "score"]
     assert [name for name, _ in calls if name != "score"] == {
-        "whisper": ["whisper"], "pasketti": ["pasketti"], "both": ["whisper", "pasketti", "pair"],
+        "whisper": ["whisper"], "pasketti": ["pasketti", "pasketti"],
+        "both": ["pasketti", "whisper", "pasketti", "pair"],
     }[mode]
     if mode != "pasketti":
         whisper, _ = scores[0]
@@ -62,6 +66,14 @@ def test_run_modes_use_canonical_whisper_paths_and_frozen_splits(experiment, mon
             experiment["results_dir"] if mode == "whisper" else experiment["results_dir"] / "whisper-medium"
         )
     if mode != "whisper":
+        check, decode = (args for name, args in calls if name == "pasketti")
+        assert check[:4] == ["apptainer", "exec", "--nv", "--cleanenv"]
+        media = experiment["media_dir"]
+        assert f"{media}:{media}:ro" in check
+        assert "CUDA_VISIBLE_DEVICES=0" in check
+        assert check[-2] == "-c"
+        assert decode[:-5] == check[:-2]
+        assert decode[-4] == "--pasketti-manifest"
         pasketti, partitions = scores[-1]
         assert pasketti["results_dir"] == experiment["results_dir"] / "pasketti-word"
         assert pasketti["decode_ids"] == [f"{name}_0_1000_1" for name in comparison.PARTITIONS]
