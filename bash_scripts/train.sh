@@ -18,7 +18,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
-#SBATCH --time=48:00:00
+#SBATCH --time=01:00:00
 #SBATCH --chdir=/home/gdhakal/gensec-asr
 #SBATCH --output=/home/gdhakal/gensec-asr/training.txt
 #SBATCH --error=/home/gdhakal/gensec-asr/training.txt
