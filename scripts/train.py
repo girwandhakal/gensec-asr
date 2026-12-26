@@ -38,9 +38,11 @@ from config import ZERO_SHOT, load_config, predictions_path
 from reference_io import read_prediction_rows
 from text import collapse_whitespace
 
-INSTRUCTION = """You are reviewing automatic speech recognition (ASR) transcripts.
-The hypotheses below are for the same utterance. Select exactly one from the list.
-Copy it verbatim, without its number. Output only that transcript."""
+def get_instruction(config: dict) -> str:
+    instruction = str(config.get("instruction", "")).strip()
+    if not instruction:
+        raise ValueError("Missing non-empty 'instruction' in config")
+    return instruction
 
 
 def normalize_hypothesis(text: str) -> str:
@@ -52,15 +54,16 @@ def hypotheses_block(hypotheses: list[str]) -> str:
     return f"Hypotheses:\n{numbered}"
 
 
-def build_nbest_prompt(hypotheses: list[str]) -> str:
-    return f"{INSTRUCTION}\n\n{hypotheses_block(hypotheses)}"
+def build_nbest_prompt(hypotheses: list[str], instruction: str) -> str:
+    return f"{instruction}\n\n{hypotheses_block(hypotheses)}"
 
 
 def build_inference_prompt(hypotheses, tokenizer, config):
     """Fit the training prompt format by dropping trailing candidates as needed."""
+    instruction = get_instruction(config)
     retained = len(hypotheses)
     while True:
-        prompt = build_nbest_prompt(hypotheses[:retained])
+        prompt = build_nbest_prompt(hypotheses[:retained], instruction)
         tokens = len(tokenizer(prompt, add_special_tokens=True)["input_ids"])
         if tokens <= config["max_source_length"] or retained <= config["min_hypotheses"]:
             return prompt, retained, tokens
@@ -123,8 +126,10 @@ class AbortOnDeadTraining(TrainerCallback):
 
 
 def fine_tune(splits: ChildSplits, tokenizer, config, checkpoint_signature: str):
+    instruction = get_instruction(config)
+
     def tokenize(batch):
-        prompts = [build_nbest_prompt(h) for h in batch["input"]]
+        prompts = [build_nbest_prompt(h, instruction) for h in batch["input"]]
         model_inputs = tokenizer(
             prompts, max_length=config["max_source_length"], truncation=True
         )
@@ -328,6 +333,9 @@ def training_signature(config: dict, splits: ChildSplits) -> str:
     payload = {key: config[key] for key in keys if key in config}
     # Reject checkpoints trained with an earlier prompt format.
     payload["prompt_format"] = "instruction_hypotheses_v3"
+    payload["instruction_sha256"] = hashlib.sha256(
+        get_instruction(config).encode("utf-8")
+    ).hexdigest()
     payload["validation_scheme"] = "group_corpus_child_count_v1"
     payload["scheduler"] = "linear_decay_warmup_0.1_best_eval_loss_early_stop_2"
     payload["processed_sha256"] = digest.hexdigest()
