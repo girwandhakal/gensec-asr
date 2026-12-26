@@ -5,30 +5,30 @@ Test utterances: 14,932
 system                             WER     exact        S        D        I
 ------------------------------------------------------------------------
 whisper_1best                  40.56%    18.54%   18,918    7,696    5,345
-gensec_zero_shot               34.97%    31.42%   15,975    5,825    5,750
+gensec_zero_shot               34.97%    31.31%   16,044    5,803    5,705
 oracle_nbest                   33.54%    24.03%   16,086    6,800    3,538
 
-gensec_zero_shot vs whisper_1best: +13.80% relative WER reduction (better)
+gensec_zero_shot vs whisper_1best: +13.79% relative WER reduction (better)
 
 oracle_nbest vs whisper_1best: +17.32% relative WER reduction (better)
 
 Paired child-cluster bootstrap (10,000 draws, 95.0% percentile intervals)
 overall: 102 children, 14932 utterances
   whisper_wer: 40.56%  CI [36.53, 45.04]%
-  gensec_wer: 34.97%  CI [30.33, 40.11]%
-  absolute: 5.60 pp  CI [4.63, 6.59] pp
-  relative reduction: 13.80%  CI [10.57, 17.40]%
+  gensec_wer: 34.97%  CI [30.28, 40.15]%
+  absolute: 5.59 pp  CI [4.62, 6.60] pp
+  relative reduction: 13.79%  CI [10.47, 17.49]%
 LT: 23 children, 1665 utterances
   whisper_wer: 52.95%  CI [45.33, 61.84]%
-  gensec_wer: 45.81%  CI [37.33, 55.57]%
-  absolute: 7.14 pp  CI [5.63, 8.59] pp
-  relative reduction: 13.49%  CI [9.53, 18.14]%
+  gensec_wer: 45.64%  CI [36.96, 55.67]%
+  absolute: 7.32 pp  CI [5.58, 8.90] pp
+  relative reduction: 13.82%  CI [9.35, 18.91]%
 TD: 79 children, 13267 utterances
   whisper_wer: 38.69%  CI [34.24, 43.58]%
-  gensec_wer: 33.32%  CI [28.16, 39.04]%
-  absolute: 5.36 pp  CI [4.30, 6.43] pp
-  relative reduction: 13.86%  CI [10.08, 18.19]%
-  Descriptive TD minus LT relative gap: 0.37 pp  CI [-5.60, 6.28] pp
+  gensec_wer: 33.35%  CI [28.12, 39.14]%
+  absolute: 5.33 pp  CI [4.25, 6.43] pp
+  relative reduction: 13.78%  CI [9.94, 18.23]%
+  Descriptive TD minus LT relative gap: -0.03 pp  CI [-6.37, 6.33] pp
 
 
 By group (LT = late talker, TD = typically developing)
@@ -36,11 +36,11 @@ By group (LT = late talker, TD = typically developing)
                                 utts       WER     exact
 LT
   whisper_1best                 1665    52.95%     8.95%
-  gensec_zero_shot              1665    45.81%    17.36%
+  gensec_zero_shot              1665    45.64%    17.30%
   oracle_nbest                  1665    44.25%    13.69%
 TD
   whisper_1best                13267    38.69%    19.74%
-  gensec_zero_shot             13267    33.32%    33.19%
+  gensec_zero_shot             13267    33.35%    33.07%
   oracle_nbest                 13267    31.91%    25.33%
 
 
@@ -49,23 +49,23 @@ By reference length
                                 utts       WER     exact
 1 word
   whisper_1best                 2241    86.48%    30.21%
-  gensec_zero_shot              2241   134.09%    33.29%
+  gensec_zero_shot              2241   134.00%    32.98%
   oracle_nbest                  2241    69.70%    37.97%
 2 words
   whisper_1best                 2131    76.02%    18.30%
-  gensec_zero_shot              2131    70.60%    32.80%
+  gensec_zero_shot              2131    70.93%    32.80%
   oracle_nbest                  2131    64.48%    24.26%
 3-5 words
   whisper_1best                 4669    51.99%    16.66%
-  gensec_zero_shot              4669    43.35%    33.20%
+  gensec_zero_shot              4669    43.24%    33.11%
   oracle_nbest                  4669    42.87%    21.74%
 6-10 words
   whisper_1best                 4409    34.80%    17.17%
-  gensec_zero_shot              4409    27.75%    31.41%
+  gensec_zero_shot              4409    27.83%    31.37%
   oracle_nbest                  4409    28.74%    22.20%
 11+ words
   whisper_1best                 1482    27.22%    11.20%
-  gensec_zero_shot              1482    20.87%    21.05%
+  gensec_zero_shot              1482    20.80%    20.78%
   oracle_nbest                  1482    22.53%    15.25%
 
 
@@ -74,27 +74,27 @@ By reference audio duration
                                 utts       WER     exact
 0.5-1s
   whisper_1best                 4115    71.30%    25.32%
-  gensec_zero_shot              4115    81.76%    33.83%
+  gensec_zero_shot              4115    81.76%    33.71%
   oracle_nbest                  4115    60.25%    32.08%
 1-2s
   whisper_1best                 3980    48.42%    17.76%
-  gensec_zero_shot              3980    40.70%    34.10%
+  gensec_zero_shot              3980    40.55%    34.02%
   oracle_nbest                  3980    39.42%    23.19%
 2-3s
   whisper_1best                 2609    37.77%    17.55%
-  gensec_zero_shot              2609    30.61%    32.54%
+  gensec_zero_shot              2609    30.74%    32.50%
   oracle_nbest                  2609    31.14%    22.73%
 3-5s
   whisper_1best                 2614    33.51%    14.73%
-  gensec_zero_shot              2614    26.60%    29.92%
+  gensec_zero_shot              2614    26.74%    29.42%
   oracle_nbest                  2614    27.48%    20.08%
 5-10s
   whisper_1best                 1429    32.26%    11.62%
-  gensec_zero_shot              1429    25.95%    20.50%
+  gensec_zero_shot              1429    25.69%    20.78%
   oracle_nbest                  1429    27.07%    14.91%
 10s+
   whisper_1best                  185    38.03%     5.41%
-  gensec_zero_shot               185    29.18%    10.27%
+  gensec_zero_shot               185    29.82%    10.81%
   oracle_nbest                   185    31.93%     7.57%
 
 
@@ -103,7 +103,7 @@ References of 3+ words only (comparable to published child GenSEC work)
                                 utts       WER     exact
 3+ words
   whisper_1best                10560    37.05%    16.11%
-  gensec_zero_shot             10560    29.79%    30.75%
+  gensec_zero_shot             10560    29.78%    30.65%
   oracle_nbest                 10560    30.59%    21.02%
 
 
@@ -143,36 +143,36 @@ cb497041_968397_971382_214  sentence_wer=7.00
 
 Worst utterances - gensec_zero_shot
 ------------------------------------------------------------------------
-034ebf3f_844915_846840_82  sentence_wer=14.00
-  ref: now number two
-  hyp: tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me
-aebe1d8f_1002083_1009712_173  sentence_wer=12.00
+aebe1d8f_1002083_1009712_173  sentence_wer=9.00
   ref: enough
-  hyp: f for sound f n o f f f f f f
-cb497041_1464155_1464655_299  sentence_wer=9.00
-  ref: yes
-  hyp: and he's like he's like he's like he's like
+  hyp: f for f for ff ff ff ff ff
 dcf1ac1a_583787_584287_121  sentence_wer=9.00
   ref: eighteen
   hyp: and you know i just think that was important
 aebe1d8f_1315309_1318972_206  sentence_wer=8.00
   ref: enough
   hyp: f o a f o a f o
-f9b4ebb7_1009384_1017749_210  sentence_wer=8.00
-  ref: uncle
-  hyp: i don't find his un so un so
+72e744d5_1565965_1568240_439  sentence_wer=8.00
+  ref: there
+  hyp: and he grabs a little piece of string
 2c0f3b56_222712_223212_12  sentence_wer=8.00
   ref: yeah
   hyp: but also for my friends and family and yeah
+16fac090_448482_449322_103  sentence_wer=7.00
+  ref: tornado
+  hyp: and the giraffe's mad at the giraffe
+6aa69f93_243804_244944_71  sentence_wer=7.00
+  ref: eighteen
+  hyp: and he's done a good job talking
 9246e2d0_1978843_1979343_425  sentence_wer=7.00
   ref: expensive
   hyp: i don't really know but i do
-72e744d5_1565965_1568240_439  sentence_wer=7.00
-  ref: there
-  hyp: and grab a little piece of string
 f9b4ebb7_239266_243993_52  sentence_wer=7.00
   ref: sirdy
   hyp: now twenty five thirty thirty four forty
+017eb8da_206105_219001_28  sentence_wer=6.67
+  ref: and little boy took one home
+  hyp: and that's it right that's really good did you remember that from last week no wow you did a really good job you know what that means now even though you did a good job that time i wanna try to
 
 
 Worst utterances - oracle_nbest

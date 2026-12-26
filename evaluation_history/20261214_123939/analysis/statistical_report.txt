@@ -1,0 +1,74 @@
+GenSEC child-level statistical analysis
+
+Minimum utterances per child: 5
+Marginal intervals: 95.0%. Two-sided tests.
+all: 102 children, 14932 utterances, LT 23, TD 79
+eligible: 100 children, 14925 utterances, LT 22, TD 78
+shared: 58 children, 4237 utterances, LT 19, TD 39
+Exclusions by corpus and group are in population_summary.csv.
+
+Paired child-cluster bootstrap (10,000 draws, 95.0% percentile intervals)
+overall: 102 children, 14932 utterances
+  whisper_wer: 40.56%  CI [36.53, 45.04]%
+  gensec_wer: 34.97%  CI [30.33, 40.11]%
+  absolute: 5.60 pp  CI [4.63, 6.59] pp
+  relative reduction: 13.80%  CI [10.57, 17.40]%
+LT: 23 children, 1665 utterances
+  whisper_wer: 52.95%  CI [45.33, 61.84]%
+  gensec_wer: 45.81%  CI [37.33, 55.57]%
+  absolute: 7.14 pp  CI [5.63, 8.59] pp
+  relative reduction: 13.49%  CI [9.53, 18.14]%
+TD: 79 children, 13267 utterances
+  whisper_wer: 38.69%  CI [34.24, 43.58]%
+  gensec_wer: 33.32%  CI [28.16, 39.04]%
+  absolute: 5.36 pp  CI [4.30, 6.43] pp
+  relative reduction: 13.86%  CI [10.08, 18.19]%
+  Descriptive TD minus LT relative gap: 0.37 pp  CI [-5.60, 6.28] pp
+
+Paired improvement per child (Whisper minus GenSEC)
+overall (n=100): +5.28 pp, CI [+3.85 pp, +6.71 pp], t=7.328, df=99, p=6.409e-11
+  WER 45.07% to 39.79%, median +6.44 pp, SD +7.21 pp, dz=0.7328
+  improved 83 (83.0%), unchanged 1 (1.0%), worsened 16 (16.0%)
+LT (n=22): +7.29 pp, CI [+4.95 pp, +9.64 pp], t=6.468, df=21, p=2.075e-06
+  WER 54.42% to 47.12%, median +7.58 pp, SD +5.29 pp, dz=1.379
+  improved 21 (95.5%), unchanged 0 (0.0%), worsened 1 (4.5%)
+  Holm p=2.075e-06 (family size 2)
+TD (n=78): +4.71 pp, CI [+3.00 pp, +6.43 pp], t=5.482, df=77, p=5.133e-07
+  WER 42.43% to 37.72%, median +6.07 pp, SD +7.59 pp, dz=0.6207
+  improved 62 (79.5%), unchanged 1 (1.3%), worsened 15 (19.2%)
+  Holm p=1.027e-06 (family size 2)
+Secondary bootstrap CI for mean gain [+3.80 pp, +6.64 pp]
+
+Absolute gain comparisons (LT minus TD)
+Supporting unadjusted Welch: +2.58 pp, CI [-0.27 pp, +5.43 pp], t=1.818, df=48.1, p=0.07524
+Primary corpus-adjusted OLS, HC3: -1.35 pp, CI [-4.71 pp, +2.01 pp], t=-0.8054, df=55, p=0.424
+Corpus-specific Welch comparisons (separate Holm family)
+Braunwald (TD only, n=1): gain -1.94 pp. No group contrast.
+EHS (TD only, n=5): gain -12.35 pp. No group contrast.
+ENNI (LT 14, TD 34, weight 79.87%): -1.56 pp, CI [-5.26 pp, +2.14 pp], t=-0.8898, df=16.29, p=0.3865
+  LT gain +7.67 pp, TD gain +9.22 pp, Holm p=0.7731 (family size 2)
+EllisWeismer (LT 5, TD 5, weight 20.13%): -0.54 pp, CI [-10.98 pp, +9.90 pp], t=-0.1271, df=6.008, p=0.903
+  LT gain +7.23 pp, TD gain +7.78 pp, Holm p=0.903 (family size 2)
+Gelman (TD only, n=4): gain -6.32 pp. No group contrast.
+HSLLD (TD only, n=5): gain -0.31 pp. No group contrast.
+OCSC (TD only, n=23): gain +4.42 pp. No group contrast.
+POLER (TD only, n=1): gain +4.14 pp. No group contrast.
+Rescorla (LT only, n=3): gain +5.63 pp. No group contrast.
+
+Sensitivity checks
+Within-corpus HC3 permutation, approximate p=0.4111 
+Equal corpus weights (approximate): -1.05 pp, CI [-6.35 pp, +4.26 pp], t=-0.4549, df=8.109, p=0.6611
+Minimum 1: n=102, shared ['ENNI', 'EllisWeismer'], unadjusted +1.45 pp, adjusted -2.07 pp
+Minimum 5: n=100, shared ['ENNI', 'EllisWeismer'], unadjusted +2.58 pp, adjusted -1.35 pp
+Minimum 10: n=98, shared ['ENNI', 'EllisWeismer'], unadjusted +2.83 pp, adjusted -0.72 pp
+
+Diagnostics and limitations
+LT gain Shapiro-Wilk p=0.06973 (diagnostic only)
+TD gain Shapiro-Wilk p=1.064e-06 (diagnostic only)
+The adjusted estimate describes children in overlapping corpora only.
+Small cells limit precision. Group associations do not establish causation or equivalence.
+These analyses were chosen after inspecting results.
+
+Method paired-child-v1, seed 42, mode zero_shot
+Settings {'alpha': 0.05, 'min_utterances': 5, 'sensitivity_thresholds': [1, 5, 10], 'bootstrap_iterations': 10000, 'permutation_iterations': 20000}
+Versions {'numpy': '1.26.4', 'scipy': '1.14.1', 'statsmodels': '0.14.4', 'pandas': '2.2.2'}
