@@ -50,11 +50,38 @@ def analysis_settings(config: dict) -> dict:
     return settings
 
 
+def error_analysis_settings(config: dict) -> dict:
+    baseline = PROJECT_ROOT / "configs" / "baseline.yaml"
+    defaults = yaml.safe_load(baseline.read_text(encoding="utf-8"))["error_analysis"]
+    settings = {**defaults, **dict(config.get("error_analysis", {}))}
+    if not isinstance(settings["enabled"], bool):
+        raise ValueError("error_analysis.enabled must be a boolean")
+    if settings["backend"] != "spacy":
+        raise ValueError(f"Unsupported error_analysis.backend: {settings['backend']}")
+    for key in (
+        "batch_size",
+        "top_k_lexical",
+        "top_k_confusions",
+        "examples_per_category",
+        "example_min_words",
+        "example_max_words",
+    ):
+        value = settings[key]
+        if type(value) is not int or value < 1:
+            raise ValueError(f"error_analysis.{key} must be a positive integer")
+    if settings["example_min_words"] > settings["example_max_words"]:
+        raise ValueError("error_analysis.example_min_words cannot exceed example_max_words")
+    if not isinstance(settings["exclude_fillers_in_examples"], bool):
+        raise ValueError("error_analysis.exclude_fillers_in_examples must be a boolean")
+    return settings
+
+
 def load_config(path: Path | None = None) -> dict:
     path = path or PROJECT_ROOT / "configs" / "baseline.yaml"
     config = yaml.safe_load(path.read_text(encoding="utf-8"))
     config["config_path"] = path
     config["analysis"] = analysis_settings(config)
+    config["error_analysis"] = error_analysis_settings(config)
 
     for key in ("data_dir", "work_dir", "results_dir"):
         config[key] = PROJECT_ROOT / config[key]

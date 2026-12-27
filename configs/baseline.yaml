@@ -70,6 +70,18 @@ analysis:
   bootstrap_iterations: 10000
   permutation_iterations: 20000
 
+error_analysis:
+  enabled: true
+  backend: spacy
+  spacy_model: en_core_web_sm
+  batch_size: 256
+  top_k_lexical: 20
+  top_k_confusions: 20
+  examples_per_category: 3
+  example_min_words: 3
+  example_max_words: 8
+  exclude_fillers_in_examples: true
+
 data_dir: data
 work_dir: work_directory
 results_dir: evaluation_results
