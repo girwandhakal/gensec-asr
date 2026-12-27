@@ -110,8 +110,22 @@ bash_scripts/train.sh     the single entry point
 scripts/                  the seven pipeline stages
 data/                     generated artifacts (gitignored)
 work_directory/           FLAN-T5 checkpoint (gitignored)
-evaluation_results/       current WER and child-level analysis
+evaluation_results/       current WER, child-level stats, and POS error analysis
 evaluation_history/       archived evaluation outputs
+```
+
+### Linguistic error-type analysis
+
+Stage 6 (`scripts/run_analysis.py`) also runs a context-aware spaCy POS error
+analysis when `error_analysis.enabled` is `true` in `configs/baseline.yaml`,
+writing CSV/JSON/TXT outputs under `evaluation_results/analysis/error_analysis/`.
+Pre-tokenized `Doc` input preserves 1-to-1 alignment with `evaluate.align()` and
+reconciles `S`/`D`/`I` totals against `metrics.json`. To install the model
+locally or run the analysis standalone:
+
+```bash
+python -m spacy download en_core_web_sm
+python scripts/analyze_errors.py --linguistic
 ```
 
 ## Workflow

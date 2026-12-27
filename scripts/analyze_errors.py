@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import argparse
+import json
 import sys
 from collections import Counter
 from pathlib import Path
@@ -10,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from config import load_config, predictions_path
 from evaluate import align
 from reference_io import read_prediction_rows
+from run_analysis import run_linguistic_error_analysis
 from text import normalize_prediction_for_scoring
 
 TOP = 25
@@ -55,12 +58,21 @@ def concentration(counter: Counter) -> str:
     )
 
 
-def main(config: dict | None = None) -> None:
+def main(config: dict | None = None, *, linguistic: bool = False) -> None:
     config = config or load_config()
 
     source = predictions_path(config)
     if not source.is_file():
         raise SystemExit(f"Missing predictions: {source}")
+
+    if linguistic:
+        metrics_path = config["results_dir"] / "metrics.json"
+        if not metrics_path.is_file():
+            raise SystemExit(f"Missing Stage 5 metrics: {metrics_path}")
+        metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+        output_dir = config["results_dir"] / "analysis" / "error_analysis"
+        print(run_linguistic_error_analysis(config, source, metrics, output_dir))
+        return
 
     rows = read_prediction_rows(source)
     print(f"Utterances: {len(rows):,}\n")
@@ -93,4 +105,11 @@ def main(config: dict | None = None) -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--linguistic",
+        action="store_true",
+        help="Run spaCy POS-tagged linguistic error analysis and reconcile with metrics.json.",
+    )
+    args = parser.parse_args()
+    main(linguistic=args.linguistic)

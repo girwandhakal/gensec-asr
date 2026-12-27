@@ -85,9 +85,13 @@ echo "===== PREPARING ENVIRONMENT: $ENV_NAME ====="
 if ! conda env list | awk '{print $1}' | grep -qx "$ENV_NAME"; then
   conda create -y -n "$ENV_NAME" python=3.10 pip
 fi
-if ! conda run -n "$ENV_NAME" python -c "import torch, transformers, datasets, pyarrow, numpy; assert torch.__version__.split('+')[0] == '2.4.1'; assert transformers.__version__ == '4.44.2'; assert pyarrow.__version__ == '17.0.0'; assert numpy.__version__ == '1.26.4'" >/dev/null 2>&1; then
+if ! conda run -n "$ENV_NAME" python -c "import torch, transformers, datasets, pyarrow, numpy, spacy; assert torch.__version__.split('+')[0] == '2.4.1'; assert transformers.__version__ == '4.44.2'; assert pyarrow.__version__ == '17.0.0'; assert numpy.__version__ == '1.26.4'" >/dev/null 2>&1; then
   echo "Installing or repairing pinned dependencies in $ENV_NAME"
   conda run -n "$ENV_NAME" python -m pip install -r "$PROJECT_ROOT/envs/requirements.txt"
+fi
+if ! conda run -n "$ENV_NAME" python -c "import spacy; spacy.load('en_core_web_sm')" >/dev/null 2>&1; then
+  echo "Downloading spaCy model en_core_web_sm into $ENV_NAME"
+  conda run -n "$ENV_NAME" python -m spacy download en_core_web_sm
 fi
 conda activate "$ENV_NAME"
 set -u
@@ -101,7 +105,7 @@ export MKL_NUM_THREADS=8
 export PYTHONPATH="$PROJECT_ROOT${PYTHONPATH:+:$PYTHONPATH}"
 
 echo "===== DEPENDENCY CHECK ====="
-python -c "import torch, transformers, datasets, pyarrow, numpy, librosa, pandas, sklearn, yaml, scipy, statsmodels, matplotlib; assert torch.cuda.is_available(), 'CUDA GPU required'; print('GPU:', torch.cuda.get_device_name(0)); print('Transformers:', transformers.__version__); print('PyArrow:', pyarrow.__version__, 'NumPy:', numpy.__version__)"
+python -c "import torch, transformers, datasets, pyarrow, numpy, librosa, pandas, sklearn, yaml, scipy, statsmodels, matplotlib, spacy; assert torch.cuda.is_available(), 'CUDA GPU required'; print('GPU:', torch.cuda.get_device_name(0)); print('Transformers:', transformers.__version__); print('PyArrow:', pyarrow.__version__, 'NumPy:', numpy.__version__, 'spaCy:', spacy.__version__)"
 
 echo "===== PYTHON PIPELINE ====="
 python -u "$PROJECT_ROOT/scripts/run_pipeline.py" "$MODE" "${@:2}"

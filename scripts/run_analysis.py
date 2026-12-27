@@ -1,11 +1,21 @@
 """Stage 6. Analyze the complete Stage 5 handoff without rerunning inference."""
 
+import hashlib
+import json
 import sys
 from importlib.metadata import version
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import load_config, predictions_path, recognizer_label
+from config import GENSEC_SYSTEM, baseline_system, load_config, predictions_path, recognizer_label
+from error_analysis import (
+    SpacyPOSTagger,
+    build_analysis,
+    extract_utterance_errors,
+    verify_reconciliation,
+    write_error_analysis,
+)
+from reference_io import read_prediction_rows
 from statistical_analysis import (
     child_metrics,
     group_comparison,
@@ -68,6 +78,33 @@ def analyze(frame, metrics, config):
     return eligible, results
 
 
+def run_linguistic_error_analysis(
+    config: dict, predictions: Path, metrics: dict, output_dir: Path, tagger=None
+) -> str:
+    """Run context-aware POS error analysis and reconcile against Stage 5 metrics."""
+    settings = config["error_analysis"]
+    rows = read_prediction_rows(predictions)
+    metadata = json.loads(config["metadata_path"].read_text(encoding="utf-8"))
+    systems = {
+        baseline_system(config): "one_best",
+        GENSEC_SYSTEM: "prediction",
+    }
+    tagger = tagger or SpacyPOSTagger(
+        model_name=settings["spacy_model"],
+        batch_size=settings["batch_size"],
+    )
+    records, _ = extract_utterance_errors(rows, metadata, systems, tagger)
+    reconciliation = verify_reconciliation(records, metrics)
+    provenance = {
+        **tagger.metadata(),
+        "predictions_sha256": hashlib.sha256(predictions.read_bytes()).hexdigest(),
+        "totals_sha256": metrics["totals_sha256"],
+        "settings": dict(settings),
+    }
+    analysis = build_analysis(records, settings, reconciliation, provenance)
+    return write_error_analysis(output_dir, analysis)
+
+
 def main(config=None):
     config = config or load_config()
     predictions = predictions_path(config)
@@ -76,6 +113,11 @@ def main(config=None):
     output = config["results_dir"] / "analysis"
     text = report.write_analysis_metrics(output, eligible, results)
     print(text)
+    if config.get("error_analysis", {}).get("enabled", False):
+        error_text = run_linguistic_error_analysis(
+            config, predictions, metrics, output / "error_analysis"
+        )
+        print(error_text)
 
 
 if __name__ == "__main__":
