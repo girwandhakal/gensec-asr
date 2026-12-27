@@ -12,12 +12,12 @@
   "gensec_zero_shot": {
     "utterances": 14932,
     "reference_words": 78785,
-    "substitutions": 16044,
-    "deletions": 5803,
-    "insertions": 5705,
-    "total_errors": 27552,
-    "wer": 0.34971123944913374,
-    "exact_match_rate": 0.3130859898205197
+    "substitutions": 15988,
+    "deletions": 5854,
+    "insertions": 5911,
+    "total_errors": 27753,
+    "wer": 0.35226248651393033,
+    "exact_match_rate": 0.31435842485936244
   },
   "oracle_nbest": {
     "utterances": 14932,
@@ -46,12 +46,12 @@
         "gensec_zero_shot": {
           "utterances": 2241,
           "reference_words": 2241,
-          "substitutions": 1411,
+          "substitutions": 1414,
           "deletions": 0,
-          "insertions": 1592,
-          "total_errors": 3003,
-          "wer": 1.3400267737617135,
-          "exact_match_rate": 0.32976349843819724
+          "insertions": 1721,
+          "total_errors": 3135,
+          "wer": 1.3989290495314592,
+          "exact_match_rate": 0.3261936635430611
         },
         "oracle_nbest": {
           "utterances": 2241,
@@ -81,12 +81,12 @@
         "gensec_zero_shot": {
           "utterances": 2131,
           "reference_words": 4262,
-          "substitutions": 1924,
-          "deletions": 331,
-          "insertions": 768,
-          "total_errors": 3023,
-          "wer": 0.7092914124824027,
-          "exact_match_rate": 0.328015016424214
+          "substitutions": 1922,
+          "deletions": 317,
+          "insertions": 795,
+          "total_errors": 3034,
+          "wer": 0.7118723603941811,
+          "exact_match_rate": 0.328953542937588
         },
         "oracle_nbest": {
           "utterances": 2131,
@@ -116,12 +116,12 @@
         "gensec_zero_shot": {
           "utterances": 4669,
           "reference_words": 18516,
-          "substitutions": 5055,
-          "deletions": 1571,
-          "insertions": 1380,
-          "total_errors": 8006,
-          "wer": 0.4323828040613523,
-          "exact_match_rate": 0.33112015420860996
+          "substitutions": 5018,
+          "deletions": 1590,
+          "insertions": 1480,
+          "total_errors": 8088,
+          "wer": 0.43681140635126375,
+          "exact_match_rate": 0.3345470122081816
         },
         "oracle_nbest": {
           "utterances": 4669,
@@ -151,12 +151,12 @@
         "gensec_zero_shot": {
           "utterances": 4409,
           "reference_words": 33242,
-          "substitutions": 5399,
-          "deletions": 2462,
-          "insertions": 1390,
-          "total_errors": 9251,
-          "wer": 0.27829252150893447,
-          "exact_match_rate": 0.31367657065094123
+          "substitutions": 5396,
+          "deletions": 2471,
+          "insertions": 1367,
+          "total_errors": 9234,
+          "wer": 0.27778112026953855,
+          "exact_match_rate": 0.3157178498525743
         },
         "oracle_nbest": {
           "utterances": 4409,
@@ -186,11 +186,11 @@
         "gensec_zero_shot": {
           "utterances": 1482,
           "reference_words": 20524,
-          "substitutions": 2255,
-          "deletions": 1439,
-          "insertions": 575,
-          "total_errors": 4269,
-          "wer": 0.20800038978756577,
+          "substitutions": 2238,
+          "deletions": 1476,
+          "insertions": 548,
+          "total_errors": 4262,
+          "wer": 0.20765932566751122,
           "exact_match_rate": 0.2078272604588394
         },
         "oracle_nbest": {
@@ -224,12 +224,12 @@
         "gensec_zero_shot": {
           "utterances": 549,
           "reference_words": 2110,
-          "substitutions": 1068,
-          "deletions": 273,
-          "insertions": 452,
-          "total_errors": 1793,
-          "wer": 0.8497630331753554,
-          "exact_match_rate": 0.11839708561020036
+          "substitutions": 1048,
+          "deletions": 282,
+          "insertions": 457,
+          "total_errors": 1787,
+          "wer": 0.8469194312796209,
+          "exact_match_rate": 0.122040072859745
         },
         "oracle_nbest": {
           "utterances": 549,
@@ -260,12 +260,12 @@
         "gensec_zero_shot": {
           "utterances": 376,
           "reference_words": 1581,
-          "substitutions": 682,
-          "deletions": 268,
-          "insertions": 256,
-          "total_errors": 1206,
-          "wer": 0.7628083491461101,
-          "exact_match_rate": 0.1196808510638298
+          "substitutions": 679,
+          "deletions": 263,
+          "insertions": 321,
+          "total_errors": 1263,
+          "wer": 0.7988614800759013,
+          "exact_match_rate": 0.11436170212765957
         },
         "oracle_nbest": {
           "utterances": 376,
@@ -296,12 +296,12 @@
         "gensec_zero_shot": {
           "utterances": 3829,
           "reference_words": 28451,
-          "substitutions": 3550,
-          "deletions": 1764,
-          "insertions": 877,
-          "total_errors": 6191,
-          "wer": 0.21760219324452568,
-          "exact_match_rate": 0.34108122225124055
+          "substitutions": 3526,
+          "deletions": 1786,
+          "insertions": 904,
+          "total_errors": 6216,
+          "wer": 0.21848089698077397,
+          "exact_match_rate": 0.3423870462261687
         },
         "oracle_nbest": {
           "utterances": 3829,
@@ -332,12 +332,12 @@
         "gensec_zero_shot": {
           "utterances": 415,
           "reference_words": 2580,
-          "substitutions": 833,
-          "deletions": 239,
-          "insertions": 309,
-          "total_errors": 1381,
-          "wer": 0.5352713178294574,
-          "exact_match_rate": 0.13012048192771083
+          "substitutions": 822,
+          "deletions": 252,
+          "insertions": 302,
+          "total_errors": 1376,
+          "wer": 0.5333333333333333,
+          "exact_match_rate": 0.13734939759036144
         },
         "oracle_nbest": {
           "utterances": 415,
@@ -368,11 +368,11 @@
         "gensec_zero_shot": {
           "utterances": 181,
           "reference_words": 813,
-          "substitutions": 418,
-          "deletions": 182,
-          "insertions": 95,
-          "total_errors": 695,
-          "wer": 0.8548585485854858,
+          "substitutions": 407,
+          "deletions": 201,
+          "insertions": 112,
+          "total_errors": 720,
+          "wer": 0.8856088560885609,
           "exact_match_rate": 0.049723756906077346
         },
         "oracle_nbest": {
@@ -404,11 +404,11 @@
         "gensec_zero_shot": {
           "utterances": 448,
           "reference_words": 2003,
-          "substitutions": 843,
-          "deletions": 293,
-          "insertions": 300,
-          "total_errors": 1436,
-          "wer": 0.7169246130803795,
+          "substitutions": 840,
+          "deletions": 299,
+          "insertions": 317,
+          "total_errors": 1456,
+          "wer": 0.72690963554668,
           "exact_match_rate": 0.08035714285714286
         },
         "oracle_nbest": {
@@ -440,12 +440,12 @@
         "gensec_zero_shot": {
           "utterances": 8788,
           "reference_words": 39318,
-          "substitutions": 7883,
-          "deletions": 2530,
-          "insertions": 3058,
-          "total_errors": 13471,
-          "wer": 0.34261661325601506,
-          "exact_match_rate": 0.35411925352753754
+          "substitutions": 7894,
+          "deletions": 2528,
+          "insertions": 3125,
+          "total_errors": 13547,
+          "wer": 0.34454957017142274,
+          "exact_match_rate": 0.35559854346836595
         },
         "oracle_nbest": {
           "utterances": 8788,
@@ -476,12 +476,12 @@
         "gensec_zero_shot": {
           "utterances": 19,
           "reference_words": 145,
-          "substitutions": 13,
+          "substitutions": 14,
           "deletions": 2,
           "insertions": 28,
-          "total_errors": 43,
-          "wer": 0.296551724137931,
-          "exact_match_rate": 0.2631578947368421
+          "total_errors": 44,
+          "wer": 0.30344827586206896,
+          "exact_match_rate": 0.21052631578947367
         },
         "oracle_nbest": {
           "utterances": 19,
@@ -512,12 +512,12 @@
         "gensec_zero_shot": {
           "utterances": 327,
           "reference_words": 1784,
-          "substitutions": 754,
-          "deletions": 252,
-          "insertions": 330,
-          "total_errors": 1336,
-          "wer": 0.7488789237668162,
-          "exact_match_rate": 0.13149847094801223
+          "substitutions": 758,
+          "deletions": 241,
+          "insertions": 345,
+          "total_errors": 1344,
+          "wer": 0.7533632286995515,
+          "exact_match_rate": 0.12844036697247707
         },
         "oracle_nbest": {
           "utterances": 327,
@@ -539,7 +539,7 @@
     "iterations": 10000,
     "alpha": 0.05,
     "fingerprints": {
-      "predictions": "8cf3471701cdfdaff76aa5939c8912ddd1490f49bd1d453623aefe45993b5550",
+      "predictions": "94b5e2737623ed2796a0a16d34fc13cc2a7955a29d279e5e0689763102c15cfb",
       "metadata": "bc48437048c96f492629bc59e57212f8e6452bc14d0b95ef4b06ed97facd95f9",
       "candidates": "c8236ca52e2f0ae29ab595143c99f8c9609346378c2f46fe6d026863cb9196d4",
       "evaluate.py": "6e7dad271734a2215dc2582c65fe0f69dd2be7ec383f35870d4195871138c471",
@@ -549,7 +549,7 @@
       "statistical_analysis/bootstrap.py": "63cedf91236b434fa4d22571d68ecbc08ccd04693f880daf666f8e1b63b04bd5"
     }
   },
-  "totals_sha256": "1fe11f4206c936158b2cd2f636928747b58fbcb3e62a8665bf5ef2f033ae3a75",
+  "totals_sha256": "ecd19c0b46ed94333ecfa2f2dd25c9d167429ff56a1d2ca78109229734fdac07",
   "bootstrap_method": {
     "unit": "child",
     "paired": true,
@@ -573,20 +573,20 @@
         "status": "ok"
       },
       "gensec_wer": {
-        "estimate": 0.34971123944913374,
-        "ci_low": 0.30282977496850155,
-        "ci_high": 0.4015485009067481,
+        "estimate": 0.35226248651393033,
+        "ci_low": 0.3049756226805218,
+        "ci_high": 0.40448698792727417,
         "status": "ok"
       },
       "absolute": {
-        "estimate": 0.055937043853525416,
-        "ci_low": 0.04617455307305892,
-        "ci_high": 0.06604190777300814,
+        "estimate": 0.05338579678872882,
+        "ci_low": 0.042935522685571874,
+        "ci_high": 0.06402393547464191,
         "status": "ok"
       },
-      "reduction": 0.1378954285177884,
-      "ci_low": 0.10474044204324594,
-      "ci_high": 0.17491101665633857,
+      "reduction": 0.13160612034168778,
+      "ci_low": 0.09768601330870877,
+      "ci_high": 0.16985986985466278,
       "status": "ok"
     },
     "LT": {
@@ -599,20 +599,20 @@
         "status": "ok"
       },
       "gensec_wer": {
-        "estimate": 0.4563855421686747,
-        "ci_low": 0.3695741709787508,
-        "ci_high": 0.5566975313984575,
+        "estimate": 0.4620722891566265,
+        "ci_low": 0.3753870641416341,
+        "ci_high": 0.5623247794203546,
         "status": "ok"
       },
       "absolute": {
-        "estimate": 0.0731566265060241,
-        "ci_low": 0.05583831693310519,
-        "ci_high": 0.08903511711584591,
+        "estimate": 0.06746987951807229,
+        "ci_low": 0.04995138534775149,
+        "ci_high": 0.08440390287700716,
         "status": "ok"
       },
-      "reduction": 0.1381507098653076,
-      "ci_low": 0.09352977446538875,
-      "ci_high": 0.18913273606640438,
+      "reduction": 0.12741172187841282,
+      "ci_low": 0.08431991980662591,
+      "ci_high": 0.17835900541937882,
       "status": "ok"
     },
     "TD": {
@@ -625,26 +625,26 @@
         "status": "ok"
       },
       "gensec_wer": {
-        "estimate": 0.3335331091945622,
-        "ci_low": 0.28121550842467913,
-        "ci_high": 0.3913584263492988,
+        "estimate": 0.33560882911854995,
+        "ci_low": 0.28285198576705234,
+        "ci_high": 0.39400185415040057,
         "status": "ok"
       },
       "absolute": {
-        "estimate": 0.053325537202163424,
-        "ci_low": 0.042452319310217486,
-        "ci_high": 0.06427183792636136,
+        "estimate": 0.05124981727817571,
+        "ci_low": 0.03961553881126964,
+        "ci_high": 0.06287272301438065,
         "status": "ok"
       },
-      "reduction": 0.1378424334026072,
-      "ci_low": 0.09942271753808182,
-      "ci_high": 0.18230467922420598,
+      "reduction": 0.1324768562252031,
+      "ci_low": 0.09300922901763875,
+      "ci_high": 0.17838925973741118,
       "status": "ok"
     },
     "TD_minus_LT": {
-      "difference": -0.000308276462700402,
-      "ci_low": -0.06372917839537393,
-      "ci_high": 0.06333101621472674,
+      "difference": 0.00506513434679029,
+      "ci_low": -0.058852626853563926,
+      "ci_high": 0.06859709458123273,
       "status": "ok"
     }
   }
