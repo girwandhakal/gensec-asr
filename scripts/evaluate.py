@@ -395,11 +395,25 @@ def main(config: dict | None = None) -> None:
     (config["results_dir"] / "wer_report.txt").write_text(report, encoding="utf-8")
 
     metrics.update(scoring=scoring, totals_sha256=child_metrics.digest(path),
-                   bootstrap_method=method, significance=significance_summary)
+                   bootstrap_method=method, significance=significance_summary,
+                   git_commit=_git_commit())
     (config["results_dir"] / "metrics.json").write_text(
         json.dumps(metrics, indent=2), encoding="utf-8"
     )
     print(f"\nWrote {config['results_dir'] / 'wer_report.txt'}")
+
+
+def _git_commit() -> str | None:
+    import subprocess
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            cwd=Path(__file__).resolve().parents[1],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
 
 
 if __name__ == "__main__":

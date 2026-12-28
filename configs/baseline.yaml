@@ -11,6 +11,7 @@ reference_report_filename: media_download_report.csv
 
 # Whisper n-best generation
 asr_model_id: rishabhjain16/whisper_medium_to_myst55h
+asr_model_revision: "2aab8f5f2f99916bcefa38f2c71e1a8d63a0bc28"
 sample_rate: 16000
 max_clip_seconds: 30  # Whisper window
 min_clip_seconds: 0.5  # Exclude implausibly short aligned speech
@@ -41,6 +42,7 @@ min_hypotheses: 1  # Retain single-hypothesis utterances
 
 # Correction model
 gensec_model_id: google/flan-t5-base
+gensec_model_revision: "7bcac572ce56db69c1ea7c8af255c5d7c9672fc2"
 instruction: |-
   You are reviewing automatic speech recognition (ASR) transcripts.
   The hypotheses below are for the same utterance. Select exactly one from the list.

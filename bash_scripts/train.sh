@@ -27,7 +27,7 @@
 set -euo pipefail
 trap 'echo "===== GENSEC JOB FAILED: $(date) =====" >&2' ERR
 
-PROJECT_ROOT="${GENSEC_PROJECT_ROOT:-/home/gdhakal/gensec-asr}"
+PROJECT_ROOT="${GENSEC_PROJECT_ROOT:-$(pwd)}"
 CONFIG_FILE="$PROJECT_ROOT/configs/baseline.yaml"
 LOG_FILE="$PROJECT_ROOT/training.txt"
 MODE="${1:-whisper}"
@@ -85,19 +85,17 @@ echo "===== PREPARING ENVIRONMENT: $ENV_NAME ====="
 if ! conda env list | awk '{print $1}' | grep -qx "$ENV_NAME"; then
   conda create -y -n "$ENV_NAME" python=3.10 pip
 fi
-if ! conda run -n "$ENV_NAME" python -c "import torch, transformers, datasets, pyarrow, numpy, spacy; assert torch.__version__.split('+')[0] == '2.4.1'; assert transformers.__version__ == '4.44.2'; assert pyarrow.__version__ == '17.0.0'; assert numpy.__version__ == '1.26.4'" >/dev/null 2>&1; then
+if ! conda run -n "$ENV_NAME" python -c "import torch, transformers, datasets, pyarrow, numpy, spacy; assert torch.__version__.split('+')[0] == '2.4.1'; assert transformers.__version__ == '4.44.2'; assert pyarrow.__version__ == '17.0.0'; assert numpy.__version__ == '1.26.4'; assert spacy.__version__ == '3.8.21'; spacy.load('en_core_web_sm')" >/dev/null 2>&1; then
   echo "Installing or repairing pinned dependencies in $ENV_NAME"
   conda run -n "$ENV_NAME" python -m pip install -r "$PROJECT_ROOT/envs/requirements.txt"
-fi
-if ! conda run -n "$ENV_NAME" python -c "import spacy; spacy.load('en_core_web_sm')" >/dev/null 2>&1; then
-  echo "Downloading spaCy model en_core_web_sm into $ENV_NAME"
-  conda run -n "$ENV_NAME" python -m spacy download en_core_web_sm
 fi
 conda activate "$ENV_NAME"
 set -u
 echo "Environment ready: $ENV_NAME"
 
 export OMP_NUM_THREADS=8
+export PYTHONHASHSEED=42
+export CUBLAS_WORKSPACE_CONFIG=:4096:8
 # Beam search allocates and frees large, unevenly sized blocks every step, which
 # fragments the caching allocator badly enough to OOM with GBs nominally free.
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
