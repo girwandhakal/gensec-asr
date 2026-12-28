@@ -159,7 +159,10 @@ def fine_tune(splits: ChildSplits, tokenizer, config, checkpoint_signature: str)
         checkpoints = []
     marker.write_text(checkpoint_signature, encoding="utf-8")
 
-    model = AutoModelForSeq2SeqLM.from_pretrained(config["gensec_model_id"])
+    model = AutoModelForSeq2SeqLM.from_pretrained(
+        config["gensec_model_id"],
+        revision=config.get("gensec_model_revision"),
+    )
     arguments = Seq2SeqTrainingArguments(
         output_dir=str(config["work_dir"]),
         per_device_train_batch_size=config["train_batch_size"],
@@ -180,9 +183,11 @@ def fine_tune(splits: ChildSplits, tokenizer, config, checkpoint_signature: str)
         # change no weights at all. That is what happened on 2026-08-25.
         bf16=torch.cuda.is_available() and torch.cuda.is_bf16_supported(),
         group_by_length=True,
-        dataloader_num_workers=4,
+        dataloader_num_workers=0,
         report_to=[],
         seed=config["seed"],
+        data_seed=config["seed"],
+        full_determinism=True,
     )
 
     trainer = Seq2SeqTrainer(
@@ -325,7 +330,7 @@ def training_signature(config: dict, splits: ChildSplits) -> str:
         for block in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(block)
     keys = (
-        "methodology_version", "gensec_model_id", "seed", "test_size",
+        "methodology_version", "gensec_model_id", "gensec_model_revision", "seed", "test_size",
         "eval_size", "num_train_epochs", "learning_rate", "train_batch_size",
         "max_source_length", "max_target_length", "min_hypotheses",
         "max_hypotheses", "eval_batch_size",
@@ -411,7 +416,10 @@ def main(config: dict | None = None, partitions: ChildSplits | None = None) -> N
         print(f"Using existing predictions: {predictions_path(config)}")
         return
 
-    tokenizer = AutoTokenizer.from_pretrained(config["gensec_model_id"])
+    tokenizer = AutoTokenizer.from_pretrained(
+        config["gensec_model_id"],
+        revision=config.get("gensec_model_revision"),
+    )
     final_checkpoint = config["work_dir"] / "final_checkpoint"
     marker = final_checkpoint / "training_signature.txt"
     if marker.is_file() and marker.read_text(encoding="utf-8").strip() == checkpoint_signature:

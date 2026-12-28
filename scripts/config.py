@@ -7,6 +7,7 @@ unchanged on a laptop and on the HPC.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import yaml
@@ -88,9 +89,13 @@ def load_config(path: Path | None = None) -> dict:
 
     config["figure_dir"] = PROJECT_ROOT / config.get("figure_dir", "figure")
 
-    # Use the local dataset when it is there, otherwise the HPC copy.
+    # Use the local dataset when it is there, otherwise GENSEC_MEDIA_DIR or the HPC copy.
     local_media = (PROJECT_ROOT / config["local_media_dir"]).resolve()
-    config["media_dir"] = local_media if local_media.is_dir() else Path(config["hpc_media_dir"])
+    media_override = os.environ.get("GENSEC_MEDIA_DIR")
+    if media_override:
+        config["media_dir"] = Path(media_override).expanduser()
+    else:
+        config["media_dir"] = local_media if local_media.is_dir() else Path(config["hpc_media_dir"])
 
     # Labels sit at the root of the media directory, so audio and transcripts
     # can never come from two different copies of the dataset.

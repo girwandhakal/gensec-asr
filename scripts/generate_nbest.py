@@ -31,16 +31,17 @@ from config import clip_seconds, load_config
 from text import clean_whisper_text, normalize_prediction_for_scoring
 
 
-def load_model(model_id: str):
+def load_model(model_id: str, revision: str | None = None):
     import torch
     from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     dtype = torch.float16 if torch.cuda.is_available() else torch.float32
 
-    processor = AutoProcessor.from_pretrained(model_id)
+    processor = AutoProcessor.from_pretrained(model_id, revision=revision)
     model = AutoModelForSpeechSeq2Seq.from_pretrained(
         model_id,
+        revision=revision,
         torch_dtype=dtype,
         low_cpu_mem_usage=True,
         attn_implementation="sdpa" if device == "cuda" else "eager",
@@ -366,7 +367,9 @@ def generate_nbest(config: dict) -> None:
 
         decode = load_decoder(config)
     else:
-        processor, model, device, dtype = load_model(config["asr_model_id"])
+        processor, model, device, dtype = load_model(
+            config["asr_model_id"], config.get("asr_model_revision")
+        )
         torch.manual_seed(config["seed"])
 
         def decode(audio, ids):
