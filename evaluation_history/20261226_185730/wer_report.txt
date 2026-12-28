@@ -1,0 +1,209 @@
+GenSEC evaluation
+========================================================================
+Test utterances: 14,932
+
+system                             WER     exact        S        D        I
+------------------------------------------------------------------------
+whisper_1best                  40.56%    18.54%   18,918    7,696    5,345
+gensec_zero_shot               35.23%    31.44%   15,988    5,854    5,911
+oracle_nbest                   33.54%    24.03%   16,086    6,800    3,538
+
+gensec_zero_shot vs whisper_1best: +13.16% relative WER reduction (better)
+
+oracle_nbest vs whisper_1best: +17.32% relative WER reduction (better)
+
+Paired child-cluster bootstrap (10,000 draws, 95.0% percentile intervals)
+overall: 102 children, 14932 utterances
+  whisper_wer: 40.56%  CI [36.53, 45.04]%
+  gensec_wer: 35.23%  CI [30.50, 40.45]%
+  absolute: 5.34 pp  CI [4.29, 6.40] pp
+  relative reduction: 13.16%  CI [9.77, 16.99]%
+LT: 23 children, 1665 utterances
+  whisper_wer: 52.95%  CI [45.33, 61.84]%
+  gensec_wer: 46.21%  CI [37.54, 56.23]%
+  absolute: 6.75 pp  CI [5.00, 8.44] pp
+  relative reduction: 12.74%  CI [8.43, 17.84]%
+TD: 79 children, 13267 utterances
+  whisper_wer: 38.69%  CI [34.24, 43.58]%
+  gensec_wer: 33.56%  CI [28.29, 39.40]%
+  absolute: 5.12 pp  CI [3.96, 6.29] pp
+  relative reduction: 13.25%  CI [9.30, 17.84]%
+  Descriptive TD minus LT relative gap: 0.51 pp  CI [-5.89, 6.86] pp
+
+
+By group (LT = late talker, TD = typically developing)
+------------------------------------------------------------------------
+                                utts       WER     exact
+LT
+  whisper_1best                 1665    52.95%     8.95%
+  gensec_zero_shot              1665    46.21%    17.24%
+  oracle_nbest                  1665    44.25%    13.69%
+TD
+  whisper_1best                13267    38.69%    19.74%
+  gensec_zero_shot             13267    33.56%    33.22%
+  oracle_nbest                 13267    31.91%    25.33%
+
+
+By reference length
+------------------------------------------------------------------------
+                                utts       WER     exact
+1 word
+  whisper_1best                 2241    86.48%    30.21%
+  gensec_zero_shot              2241   139.89%    32.62%
+  oracle_nbest                  2241    69.70%    37.97%
+2 words
+  whisper_1best                 2131    76.02%    18.30%
+  gensec_zero_shot              2131    71.19%    32.90%
+  oracle_nbest                  2131    64.48%    24.26%
+3-5 words
+  whisper_1best                 4669    51.99%    16.66%
+  gensec_zero_shot              4669    43.68%    33.45%
+  oracle_nbest                  4669    42.87%    21.74%
+6-10 words
+  whisper_1best                 4409    34.80%    17.17%
+  gensec_zero_shot              4409    27.78%    31.57%
+  oracle_nbest                  4409    28.74%    22.20%
+11+ words
+  whisper_1best                 1482    27.22%    11.20%
+  gensec_zero_shot              1482    20.77%    20.78%
+  oracle_nbest                  1482    22.53%    15.25%
+
+
+By reference audio duration
+------------------------------------------------------------------------
+                                utts       WER     exact
+0.5-1s
+  whisper_1best                 4115    71.30%    25.32%
+  gensec_zero_shot              4115    84.06%    33.46%
+  oracle_nbest                  4115    60.25%    32.08%
+1-2s
+  whisper_1best                 3980    48.42%    17.76%
+  gensec_zero_shot              3980    40.91%    34.47%
+  oracle_nbest                  3980    39.42%    23.19%
+2-3s
+  whisper_1best                 2609    37.77%    17.55%
+  gensec_zero_shot              2609    30.76%    32.50%
+  oracle_nbest                  2609    31.14%    22.73%
+3-5s
+  whisper_1best                 2614    33.51%    14.73%
+  gensec_zero_shot              2614    26.65%    29.80%
+  oracle_nbest                  2614    27.48%    20.08%
+5-10s
+  whisper_1best                 1429    32.26%    11.62%
+  gensec_zero_shot              1429    25.79%    20.78%
+  oracle_nbest                  1429    27.07%    14.91%
+10s+
+  whisper_1best                  185    38.03%     5.41%
+  gensec_zero_shot               185    29.44%    11.35%
+  oracle_nbest                   185    31.93%     7.57%
+
+
+References of 3+ words only (comparable to published child GenSEC work)
+------------------------------------------------------------------------
+                                utts       WER     exact
+3+ words
+  whisper_1best                10560    37.05%    16.11%
+  gensec_zero_shot             10560    29.86%    30.89%
+  oracle_nbest                 10560    30.59%    21.02%
+
+
+Worst utterances - whisper_1best
+------------------------------------------------------------------------
+99122406_81868_86414_12  sentence_wer=9.80
+  ref: can i have my pickle
+  hyp: im a hot girl im in nirlandia im a hot girl im a hot girl im a hot girl im a hot girl im a hot girl im a hot girl im a hot girl im a hot girl im a hot girl im a hot girl im a
+f9b4ebb7_239266_243993_52  sentence_wer=8.00
+  ref: sirdy
+  hyp: well twenty five thirty thirty four forty f
+f9b4ebb7_1009384_1017749_210  sentence_wer=8.00
+  ref: uncle
+  hyp: not find his un un so un so
+017eb8da_206105_219001_28  sentence_wer=7.17
+  ref: and little boy took one home
+  hyp: and thats it right thats really good did you remember that from last week no wow you did a really good job you know what were gonna do now even though you did a good job that time um i want to try to
+7f8b8806_501947_502748_169  sentence_wer=7.00
+  ref: mm
+  hyp: thing else you want to tell me
+72e744d5_1565965_1568240_439  sentence_wer=7.00
+  ref: there
+  hyp: and bring it in to the back
+cb497041_968397_971382_214  sentence_wer=7.00
+  ref: whoops
+  hyp: there is a lot um some books
+6537e653_221091_221591_52  sentence_wer=6.00
+  ref: orange
+  hyp: tell me when they are boring
+93d46162_555878_556528_118  sentence_wer=6.00
+  ref: hmhunh
+  hyp: what did you get to say
+56384d1a_1158192_1162140_255  sentence_wer=6.00
+  ref: everybody's
+  hyp: hello no everybody is on side
+
+
+Worst utterances - gensec_zero_shot
+------------------------------------------------------------------------
+de6d4012_1338671_1339171_317  sentence_wer=17.00
+  ref: yeah
+  hyp: i don't wanna say thank you so much for watching saturday night saturday night saturday night s
+034ebf3f_844915_846840_82  sentence_wer=14.00
+  ref: now number two
+  hyp: tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me tell me
+aebe1d8f_1002083_1009712_173  sentence_wer=12.00
+  ref: enough
+  hyp: f for sound f n o f f f f f f
+dcf1ac1a_583787_584287_121  sentence_wer=9.00
+  ref: eighteen
+  hyp: and you know i just think that was important
+72e744d5_1565965_1568240_439  sentence_wer=8.00
+  ref: there
+  hyp: and he grabs a little piece of string
+2c0f3b56_222712_223212_12  sentence_wer=8.00
+  ref: yeah
+  hyp: but also for my friends and family and yeah
+16fac090_448482_449322_103  sentence_wer=7.00
+  ref: tornado
+  hyp: and the giraffe's mad at the giraffe
+cb497041_1464155_1464655_299  sentence_wer=7.00
+  ref: yes
+  hyp: i can't really put this in words
+9246e2d0_1978843_1979343_425  sentence_wer=7.00
+  ref: expensive
+  hyp: i don't really know but i do
+f9b4ebb7_239266_243993_52  sentence_wer=7.00
+  ref: sirdy
+  hyp: now twenty five thirty thirty four forty
+
+
+Worst utterances - oracle_nbest
+------------------------------------------------------------------------
+f9b4ebb7_239266_243993_52  sentence_wer=7.00
+  ref: sirdy
+  hyp: well twenty five thirty thirty four forty
+017eb8da_206105_219001_28  sentence_wer=7.00
+  ref: and little boy took one home
+  hyp: and thats it right thats really good did you remember that from last week no wow you did a really good job you know what theres going on even though you did a good job that time um i want to try to
+93d46162_555878_556528_118  sentence_wer=6.00
+  ref: hmhunh
+  hyp: what did you get to say
+7f8b8806_501947_502748_169  sentence_wer=6.00
+  ref: mm
+  hyp: thing else you wanna tell me
+f9b4ebb7_1009384_1017749_210  sentence_wer=6.00
+  ref: uncle
+  hyp: not find his un un un
+2b5598e8_539705_540566_178  sentence_wer=5.00
+  ref: mm
+  hyp: go to the next one
+16fac090_346887_347847_78  sentence_wer=5.00
+  ref: yes
+  hyp: the key on your finger
+7f8b8806_463404_464165_158  sentence_wer=5.00
+  ref: mm
+  hyp: what kind of a line
+16fac090_261176_269446_64  sentence_wer=5.00
+  ref: and not about green
+  hyp: oh that sounds like fun i think that would be my favorite center so theres pink and you tell me about blue
+15f93d70_895753_897875_233  sentence_wer=4.50
+  ref: i think
+  hyp: itch yeah so were gonna call it a snack
