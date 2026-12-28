@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import sys
 import time
@@ -34,6 +35,10 @@ from text import clean_whisper_text, normalize_prediction_for_scoring
 def load_model(model_id: str, revision: str | None = None):
     import torch
     from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
+
+    torch.use_deterministic_algorithms(True)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     dtype = torch.float16 if torch.cuda.is_available() else torch.float32
@@ -100,7 +105,9 @@ def decode_budget(audio_arrays, config) -> int:
     return max(config["asr_token_margin"], budget)
 
 
-def transcribe_batch(audio_arrays, processor, model, device, dtype, config) -> list[dict]:
+def transcribe_batch(
+    audio_arrays, processor, model, device, dtype, config, utterance_ids: list[str] | None = None
+) -> list[dict]:
     import torch
 
     inputs = processor(
@@ -121,6 +128,16 @@ def transcribe_batch(audio_arrays, processor, model, device, dtype, config) -> l
             num_return_sequences=1,
             max_new_tokens=budget,
         )
+        if utterance_ids is not None:
+            batch_seed = int.from_bytes(
+                hashlib.sha256(
+                    f"{config['seed']}:{'|'.join(utterance_ids)}".encode("utf-8")
+                ).digest()[:4],
+                "big",
+            )
+            torch.manual_seed(batch_seed)
+            if torch.cuda.is_available():
+                torch.cuda.manual_seed_all(batch_seed)
         sampled_sequences = model.generate(
             input_features,
             language="english",
@@ -373,7 +390,7 @@ def generate_nbest(config: dict) -> None:
         torch.manual_seed(config["seed"])
 
         def decode(audio, ids):
-            return transcribe_batch(audio, processor, model, device, dtype, config)
+            return transcribe_batch(audio, processor, model, device, dtype, config, ids)
 
     started = time.perf_counter()
     done = 0

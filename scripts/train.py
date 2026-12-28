@@ -30,6 +30,7 @@ from transformers import (
     Seq2SeqTrainer,
     Seq2SeqTrainingArguments,
     TrainerCallback,
+    enable_full_determinism,
 )
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -416,6 +417,7 @@ def main(config: dict | None = None, partitions: ChildSplits | None = None) -> N
         print(f"Using existing predictions: {predictions_path(config)}")
         return
 
+    enable_full_determinism(config["seed"])
     tokenizer = AutoTokenizer.from_pretrained(
         config["gensec_model_id"],
         revision=config.get("gensec_model_revision"),
