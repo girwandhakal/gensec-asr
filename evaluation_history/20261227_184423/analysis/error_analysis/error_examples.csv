@@ -1,0 +1,69 @@
+system,uid,corpus,group,error_type,broad_class,pos,ref_token,hyp_token,reference,hypothesis
+gensec_zero_shot,0026b79e_149912_152814_19,ENNI,LT,D,function,CCONJ,and,,and and he,and he
+gensec_zero_shot,0026b79e_155285_156666_20,ENNI,LT,S,function,PRON,you,i,you wanna come with me,i wanna come with me
+gensec_zero_shot,0026b79e_162039_165223_22,ENNI,LT,I,function,AUX,,is,and the rabbit so hungry to eat,and the rabbit is so hungry to eat
+gensec_zero_shot,0026b79e_201225_205089_27,ENNI,LT,D,function,CCONJ,and,,and the rabbit is very full,the rabbit is very full
+gensec_zero_shot,0026b79e_240745_245688_32,ENNI,LT,D,content,NUM,one,,and one the rabbit said,and the rabbit said
+gensec_zero_shot,0026b79e_293035_293794_40,ENNI,LT,D,function,CCONJ,and,,and he said,he said
+gensec_zero_shot,0026b79e_307275_310198_44,ENNI,LT,S,content,VERB,yells,yelled,and the dog said he yells,and the dog said he yelled
+gensec_zero_shot,0026b79e_444370_447173_65,ENNI,LT,S,content,ADV,don't,know,and and i don't have money,and and i know have money
+gensec_zero_shot,0026b79e_44715_46476_6,ENNI,LT,S,function,CCONJ,and,can,and he take one,can he take one
+gensec_zero_shot,0026b79e_477413_479493_70,ENNI,LT,S,content,NOUN,balloon,balloons,and i i like my balloon,and i i like my balloons
+gensec_zero_shot,0026b79e_514199_516381_76,ENNI,LT,S,function,PRON,you,i,you want to play with the ball,i want to play with the ball
+gensec_zero_shot,0026b79e_852019_856182_130,ENNI,LT,D,content,PROPN,air,,air why is the toy over there,why is the toy over there
+gensec_zero_shot,0026b79e_856623_858744_131,ENNI,LT,D,content,VERB,said,,said the diving man,the diving man
+gensec_zero_shot,0026b79e_942905_944507_146,ENNI,LT,D,discourse_filler,INTJ,well,,well you can't reach it,you can't reach it
+gensec_zero_shot,034ebf3f_1150578_1153783_103,EHS,TD,I,function,DET,,no,that's a house,no that's a house
+gensec_zero_shot,0714c89d_235249_238953_26,ENNI,TD,I,content,VERB,,wanted,and he he wanted to have the balloon,and he wanted he wanted to have the balloon
+gensec_zero_shot,0de71f80_111263_114927_5,EHS,TD,S,other,X,k,two,there's only k,there's only two
+gensec_zero_shot,0de71f80_1333593_1334954_104,EHS,TD,I,function,PRON,,i,wanna make another one,i wanna make another one
+gensec_zero_shot,0e2d769c_444843_447144_57,EHS,TD,D,discourse_filler,INTJ,well,,well can you get it for me please,can you get it for me please
+gensec_zero_shot,0e2d769c_703879_707324_105,EHS,TD,S,discourse_filler,INTJ,hey,okay,hey i get the candy,okay i get the candy
+gensec_zero_shot,15f93d70_1582748_1583869_410,OCSC,TD,D,discourse_filler,INTJ,no,,no these are snails,these are snails
+gensec_zero_shot,15f93d70_1950938_1954622_497,OCSC,TD,I,other,X,,he's,afraid to go home by himself,he's afraid to go home by himself
+gensec_zero_shot,15f93d70_46569_48371_7,OCSC,TD,I,content,ADV,,i'm,green but i kind of like blue,i'm green but i kind of like blue
+gensec_zero_shot,15f93d70_720517_721918_168,OCSC,TD,I,discourse_filler,INTJ,,no,i don't know,no i don't know
+gensec_zero_shot,1abc6327_2190795_2191676_555,OCSC,TD,I,content,NOUN,,bag,and a soap,and a soap bag
+gensec_zero_shot,1cce7065_1269086_1271088_288,OCSC,TD,S,discourse_filler,INTJ,like,right,like so you make the x,right so you make the x
+gensec_zero_shot,2b5598e8_1062570_1065995_345,OCSC,TD,S,discourse_filler,INTJ,aw,on,he ran fast aw on the football field,he ran fast on on the football field
+gensec_zero_shot,3104c19b_1_2288_1,POLER,TD,I,discourse_filler,INTJ,,okay,frog where are you,okay frog where are you
+gensec_zero_shot,612b06a5_122145_124526_11,OCSC,TD,D,other,X,ear,,e elephant ear,e elephant
+gensec_zero_shot,718bd2a6_395155_397137_125,ENNI,TD,I,discourse_filler,INTJ,,well,and the john is like,and the john is like well
+gensec_zero_shot,8358acb0_241732_244513_41,ENNI,TD,D,other,PUNCT,d,,and then they they both share d,and then they they both share
+gensec_zero_shot,9246e2d0_255351_259514_34,OCSC,TD,D,other,X,arr,,o arr orange,o orange
+gensec_zero_shot,aebe1d8f_37277_40659_3,OCSC,TD,S,other,X,b,a,b boy bed,a boy bed
+gensec_zero_shot,de6d4012_1687081_1688162_404,OCSC,TD,S,other,X,they're,you're,they're not leaving,you're not leaving
+whisper_1best,0026b79e_1075235_1083861_163,ENNI,LT,S,content,VERB,said,that,said said the elephant,that said the elephant
+whisper_1best,0026b79e_125945_127025_16,ENNI,LT,D,function,CCONJ,and,,and he cried,he cried
+whisper_1best,0026b79e_155285_156666_20,ENNI,LT,D,function,PRON,you,,you wanna come with me,wanna come with me
+whisper_1best,0026b79e_157650_158690_21,ENNI,LT,S,function,PRON,he,you,he said yes,you said yes
+whisper_1best,0026b79e_162039_165223_22,ENNI,LT,I,function,AUX,,is,and the rabbit so hungry to eat,and the rabbit is so hungry to eat
+whisper_1best,0026b79e_18155_23970_2,ENNI,LT,S,other,X,he's,hes,and he's buying some food to eat,and hes buying some food to eat
+whisper_1best,0026b79e_201225_205089_27,ENNI,LT,D,function,CCONJ,and,,and the rabbit is very full,the rabbit is very full
+whisper_1best,0026b79e_267067_270271_37,ENNI,LT,I,discourse_filler,INTJ,,oh,and the dog said,and the dog said oh
+whisper_1best,0026b79e_355688_358681_51,ENNI,LT,S,function,PRON,he's,hes,and the dog said he's very angry,and the dog said hes very angry
+whisper_1best,0026b79e_447094_448375_66,ENNI,LT,S,function,PRON,it's,this,it's five cents,this five cents
+whisper_1best,0026b79e_477413_479493_70,ENNI,LT,S,content,NOUN,balloon,balloons,and i i like my balloon,and i i like my balloons
+whisper_1best,0026b79e_516643_517543_77,ENNI,LT,S,discourse_filler,INTJ,yes,it,he say yes,he say it
+whisper_1best,0026b79e_669715_671135_100,ENNI,LT,D,content,ADV,down,,down is bleeding,is bleeding
+whisper_1best,0026b79e_722550_723992_109,ENNI,LT,S,content,PROPN,that's,thats,and that's okay,and thats okay
+whisper_1best,0026b79e_852019_856182_130,ENNI,LT,D,content,PROPN,air,,air why is the toy over there,why is the toy over there
+whisper_1best,034ebf3f_1463405_1464887_127,EHS,TD,D,content,ADV,here,,cover this up here,cover this up
+whisper_1best,0e2d769c_444843_447144_57,EHS,TD,D,discourse_filler,INTJ,well,,well can you get it for me please,can you get it for me please
+whisper_1best,0fcd1143_349115_351356_31,ENNI,TD,I,function,ADP,,in,then another elephant came,then another elephant came in
+whisper_1best,15f93d70_1034262_1036424_273,OCSC,TD,I,function,DET,,a,is this is this a hill,is this a is this a hill
+whisper_1best,15f93d70_1582748_1583869_410,OCSC,TD,D,discourse_filler,INTJ,no,,no these are snails,these are snails
+whisper_1best,15f93d70_1909970_1915339_492,OCSC,TD,I,content,ADV,,in,and the boys ran to the park,in and the boys ran to the park
+whisper_1best,15f93d70_1955624_1960073_498,OCSC,TD,D,discourse_filler,INTJ,oh,,jaden want want oh,jaden want want
+whisper_1best,15f93d70_2414600_2417163_606,OCSC,TD,I,content,ADV,,definitely,this looks like a shadow light or something,this looks like definitely a shadow light or something
+whisper_1best,15f93d70_46569_48371_7,OCSC,TD,I,content,PROPN,,im,green but i kind of like blue,im green but i kind of like blue
+whisper_1best,15f93d70_939898_940939_248,OCSC,TD,S,discourse_filler,INTJ,gosh,god,oh my gosh,oh my god
+whisper_1best,16f7f06e_273858_275198_61,ENNI,TD,S,discourse_filler,INTJ,shouldn't,no,shouldn't run like that,no run like that
+whisper_1best,2879177d_153752_155093_21,ENNI,TD,S,other,X,he's,hes,he's all better now,hes all better now
+whisper_1best,2b5598e8_1166954_1168474_375,OCSC,TD,S,other,PUNCT,i'm,im,when i'm done using it,when im done using it
+whisper_1best,2b5598e8_609642_610923_201,OCSC,TD,I,discourse_filler,INTJ,,d,yeah we we do,yeah we d we do
+whisper_1best,3104c19b_1_2288_1,POLER,TD,I,discourse_filler,INTJ,,okay,frog where are you,okay frog where are you
+whisper_1best,462b95fd_250677_254700_45,OCSC,TD,D,other,X,x,,x x ray extra,x ray extra
+whisper_1best,8358acb0_241732_244513_41,ENNI,TD,D,other,PUNCT,d,,and then they they both share d,and then they they both share
+whisper_1best,894a6d46_383205_385045_63,OCSC,TD,D,other,X,k,,k for key and cupcake,for key and cupcake
+whisper_1best,e27739fd_887225_890188_270,OCSC,TD,I,other,X,,di,why is she taping a a board,why is she taping a di a board

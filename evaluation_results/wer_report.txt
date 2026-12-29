@@ -5,30 +5,30 @@ Test utterances: 14,932
 system                             WER     exact        S        D        I
 ------------------------------------------------------------------------
 whisper_1best                  40.56%    18.54%   18,918    7,696    5,345
-gensec_zero_shot               35.09%    31.48%   15,979    5,857    5,810
+gensec_zero_shot               35.07%    31.42%   15,990    5,853    5,787
 oracle_nbest                   33.54%    24.03%   16,086    6,800    3,538
 
-gensec_zero_shot vs whisper_1best: +13.50% relative WER reduction (better)
+gensec_zero_shot vs whisper_1best: +13.55% relative WER reduction (better)
 
 oracle_nbest vs whisper_1best: +17.32% relative WER reduction (better)
 
 Paired child-cluster bootstrap (10,000 draws, 95.0% percentile intervals)
 overall: 102 children, 14932 utterances
   whisper_wer: 40.56%  CI [36.53, 45.04]%
-  gensec_wer: 35.09%  CI [30.38, 40.35]%
-  absolute: 5.47 pp  CI [4.42, 6.52] pp
-  relative reduction: 13.50%  CI [10.00, 17.27]%
+  gensec_wer: 35.07%  CI [30.36, 40.32]%
+  absolute: 5.49 pp  CI [4.47, 6.52] pp
+  relative reduction: 13.55%  CI [10.12, 17.29]%
 LT: 23 children, 1665 utterances
   whisper_wer: 52.95%  CI [45.33, 61.84]%
-  gensec_wer: 45.83%  CI [37.43, 55.31]%
-  absolute: 7.12 pp  CI [5.49, 8.69] pp
-  relative reduction: 13.45%  CI [9.57, 18.11]%
+  gensec_wer: 45.90%  CI [37.46, 55.56]%
+  absolute: 7.06 pp  CI [5.45, 8.64] pp
+  relative reduction: 13.32%  CI [9.36, 18.10]%
 TD: 79 children, 13267 utterances
   whisper_wer: 38.69%  CI [34.24, 43.58]%
-  gensec_wer: 33.46%  CI [28.17, 39.36]%
-  absolute: 5.22 pp  CI [4.05, 6.37] pp
-  relative reduction: 13.50%  CI [9.46, 18.15]%
-  Descriptive TD minus LT relative gap: 0.05 pp  CI [-6.03, 6.15] pp
+  gensec_wer: 33.43%  CI [28.14, 39.28]%
+  absolute: 5.26 pp  CI [4.10, 6.39] pp
+  relative reduction: 13.59%  CI [9.61, 18.18]%
+  Descriptive TD minus LT relative gap: 0.27 pp  CI [-5.85, 6.42] pp
 
 
 By group (LT = late talker, TD = typically developing)
@@ -36,11 +36,11 @@ By group (LT = late talker, TD = typically developing)
                                 utts       WER     exact
 LT
   whisper_1best                 1665    52.95%     8.95%
-  gensec_zero_shot              1665    45.83%    17.42%
+  gensec_zero_shot              1665    45.90%    17.36%
   oracle_nbest                  1665    44.25%    13.69%
 TD
   whisper_1best                13267    38.69%    19.74%
-  gensec_zero_shot             13267    33.46%    33.25%
+  gensec_zero_shot             13267    33.43%    33.19%
   oracle_nbest                 13267    31.91%    25.33%
 
 
@@ -49,23 +49,23 @@ By reference length
                                 utts       WER     exact
 1 word
   whisper_1best                 2241    86.48%    30.21%
-  gensec_zero_shot              2241   136.59%    33.07%
+  gensec_zero_shot              2241   136.77%    33.07%
   oracle_nbest                  2241    69.70%    37.97%
 2 words
   whisper_1best                 2131    76.02%    18.30%
-  gensec_zero_shot              2131    70.88%    32.99%
+  gensec_zero_shot              2131    71.09%    32.75%
   oracle_nbest                  2131    64.48%    24.26%
 3-5 words
   whisper_1best                 4669    51.99%    16.66%
-  gensec_zero_shot              4669    43.44%    33.39%
+  gensec_zero_shot              4669    43.52%    33.33%
   oracle_nbest                  4669    42.87%    21.74%
 6-10 words
   whisper_1best                 4409    34.80%    17.17%
-  gensec_zero_shot              4409    27.68%    31.46%
+  gensec_zero_shot              4409    27.66%    31.37%
   oracle_nbest                  4409    28.74%    22.20%
 11+ words
   whisper_1best                 1482    27.22%    11.20%
-  gensec_zero_shot              1482    21.05%    20.99%
+  gensec_zero_shot              1482    20.87%    21.19%
   oracle_nbest                  1482    22.53%    15.25%
 
 
@@ -74,27 +74,27 @@ By reference audio duration
                                 utts       WER     exact
 0.5-1s
   whisper_1best                 4115    71.30%    25.32%
-  gensec_zero_shot              4115    82.96%    33.68%
+  gensec_zero_shot              4115    83.15%    33.54%
   oracle_nbest                  4115    60.25%    32.08%
 1-2s
   whisper_1best                 3980    48.42%    17.76%
-  gensec_zero_shot              3980    40.76%    34.27%
+  gensec_zero_shot              3980    40.75%    34.27%
   oracle_nbest                  3980    39.42%    23.19%
 2-3s
   whisper_1best                 2609    37.77%    17.55%
-  gensec_zero_shot              2609    30.64%    32.77%
+  gensec_zero_shot              2609    30.74%    32.62%
   oracle_nbest                  2609    31.14%    22.73%
 3-5s
   whisper_1best                 2614    33.51%    14.73%
-  gensec_zero_shot              2614    26.76%    29.72%
+  gensec_zero_shot              2614    26.64%    29.72%
   oracle_nbest                  2614    27.48%    20.08%
 5-10s
   whisper_1best                 1429    32.26%    11.62%
-  gensec_zero_shot              1429    25.58%    20.99%
+  gensec_zero_shot              1429    25.60%    21.06%
   oracle_nbest                  1429    27.07%    14.91%
 10s+
   whisper_1best                  185    38.03%     5.41%
-  gensec_zero_shot               185    30.23%    10.27%
+  gensec_zero_shot               185    29.41%    10.27%
   oracle_nbest                   185    31.93%     7.57%
 
 
@@ -103,7 +103,7 @@ References of 3+ words only (comparable to published child GenSEC work)
                                 utts       WER     exact
 3+ words
   whisper_1best                10560    37.05%    16.11%
-  gensec_zero_shot             10560    29.83%    30.84%
+  gensec_zero_shot             10560    29.79%    30.80%
   oracle_nbest                 10560    30.59%    21.02%
 
 
@@ -152,9 +152,9 @@ de6d4012_1338671_1339171_317  sentence_wer=10.00
 dcf1ac1a_583787_584287_121  sentence_wer=9.00
   ref: eighteen
   hyp: and you know i just think that was important
-aebe1d8f_1315309_1318972_206  sentence_wer=8.00
-  ref: enough
-  hyp: f o a f o a f o
+72e744d5_1565965_1568240_439  sentence_wer=8.00
+  ref: there
+  hyp: and he grabs a little piece of string
 f9b4ebb7_1009384_1017749_210  sentence_wer=8.00
   ref: uncle
   hyp: i don't find his un so un so

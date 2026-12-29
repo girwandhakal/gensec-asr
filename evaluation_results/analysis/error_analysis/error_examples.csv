@@ -16,7 +16,7 @@ gensec_zero_shot,0026b79e_942905_944507_146,ENNI,LT,D,discourse_filler,INTJ,well
 gensec_zero_shot,034ebf3f_1150578_1153783_103,EHS,TD,I,function,DET,,no,that's a house,no that's a house
 gensec_zero_shot,0714c89d_235249_238953_26,ENNI,TD,I,content,VERB,,wanted,and he he wanted to have the balloon,and he wanted he wanted to have the balloon
 gensec_zero_shot,0de71f80_111263_114927_5,EHS,TD,S,other,X,k,two,there's only k,there's only two
-gensec_zero_shot,0de71f80_1333593_1334954_104,EHS,TD,I,function,PRON,,i,wanna make another one,i wanna make another one
+gensec_zero_shot,0de71f80_1200100_1202561_83,EHS,TD,I,function,CCONJ,,plus,and it had on two plus two,and it had on plus two plus two
 gensec_zero_shot,0e2d769c_444843_447144_57,EHS,TD,D,discourse_filler,INTJ,well,,well can you get it for me please,can you get it for me please
 gensec_zero_shot,0e2d769c_703879_707324_105,EHS,TD,S,discourse_filler,INTJ,hey,okay,hey i get the candy,okay i get the candy
 gensec_zero_shot,15f93d70_1582748_1583869_410,OCSC,TD,D,discourse_filler,INTJ,no,,no these are snails,these are snails

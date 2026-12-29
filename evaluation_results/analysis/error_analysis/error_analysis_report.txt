@@ -1,20 +1,20 @@
 Linguistic Error-Type Analysis
 ========================================================================
 Tagger: spacy / en_core_web_sm (v3.8.0, spaCy v3.8.21)
-Predictions SHA-256: d262dd5d9d394a40db0d9cb9efdadd5c055e0e266ece45eb58b3220297f14da1
-Totals SHA-256: 64135f8dd3dc1f56625b491ebe514a7afa489728214885bce055ef059046e1b7
+Predictions SHA-256: e6972cf4cf1df47301702ed56d92517a2c54f3d0cbace480df7bad1738e2cf47
+Totals SHA-256: 8cbbed52b093773f2dd4a6289a6e0315723c0190caff7a0e278b17a19866bd5b
 Reconciliation: PASSED
 
-  gensec_zero_shot: 14,932 utts, 78,785 ref words, S=15,979, D=5,857, I=5,810
+  gensec_zero_shot: 14,932 utts, 78,785 ref words, S=15,990, D=5,853, I=5,787
   whisper_1best: 14,932 utts, 78,785 ref words, S=18,918, D=7,696, I=5,345
 
 Broad Error Breakdown (content / function / discourse_filler / other)
 ------------------------------------------------------------------------
 
 [gensec_zero_shot]
-  Substitutions  (15,979): content=9,589 (60.0%), function=5,684 (35.6%), discourse_filler=596 (3.7%), other=110 (0.7%)
-  Deletions      ( 5,857): content=2,320 (39.6%), function=3,275 (55.9%), discourse_filler=218 (3.7%), other=44 (0.8%)
-  Insertions     ( 5,810): content=2,418 (41.6%), function=3,073 (52.9%), discourse_filler=265 (4.6%), other=54 (0.9%)
+  Substitutions  (15,990): content=9,613 (60.1%), function=5,669 (35.5%), discourse_filler=597 (3.7%), other=111 (0.7%)
+  Deletions      ( 5,853): content=2,309 (39.4%), function=3,282 (56.1%), discourse_filler=218 (3.7%), other=44 (0.8%)
+  Insertions     ( 5,787): content=2,411 (41.7%), function=3,066 (53.0%), discourse_filler=258 (4.5%), other=52 (0.9%)
 
 [whisper_1best]
   Substitutions  (18,918): content=11,861 (62.7%), function=6,234 (33.0%), discourse_filler=635 (3.4%), other=188 (1.0%)
@@ -26,15 +26,15 @@ Diagnostics
   other-class share (gensec_zero_shot): 0.75% of error tokens
   other-class share (whisper_1best): 0.88% of error tokens
   Filler tagging warnings:
-    - 'mm': 17.4% of 259 error tokens tagged non-INTJ
+    - 'mm': 17.5% of 257 error tokens tagged non-INTJ
   Top contractions (error tokens):
-    don't        ( 891): ADV:884, NOUN:5, PROPN:1, NUM:1
+    don't        ( 893): ADV:886, NOUN:5, PROPN:1, NUM:1
     it's         ( 515): PRON:515
-    he's         ( 439): PRON:201, X:116, PROPN:85, NOUN:33, NUM:4
-    there's      ( 373): VERB:189, DET:106, ADP:33, INTJ:26, NOUN:12, PROPN:3, X:2, PRON:1, ADV:1
-    that's       ( 334): PROPN:253, NUM:45, NOUN:13, VERB:10, X:8, ADJ:3, PRON:1, SYM:1
-    i'm          ( 318): ADV:230, VERB:29, PROPN:29, NOUN:23, PUNCT:3, PRON:2, AUX:2
+    he's         ( 443): PRON:201, X:115, PROPN:89, NOUN:34, NUM:4
+    there's      ( 372): VERB:188, DET:106, ADP:33, INTJ:26, NOUN:12, PROPN:3, X:2, PRON:1, ADV:1
+    that's       ( 335): PROPN:254, NUM:45, NOUN:13, VERB:10, X:8, ADJ:3, PRON:1, SYM:1
+    i'm          ( 318): ADV:230, VERB:29, PROPN:28, NOUN:24, PUNCT:3, PRON:2, AUX:2
     they're      ( 274): NOUN:126, VERB:110, X:27, PRON:4, PROPN:4, ADV:2, INTJ:1
-    she's        ( 197): NOUN:178, ADV:15, ADJ:3, DET:1
+    she's        ( 198): NOUN:178, ADV:15, ADJ:4, DET:1
     didn't       ( 133): INTJ:61, ADV:60, VERB:7, PROPN:4, PRON:1
-    can't        ( 120): NOUN:114, AUX:6
+    can't        ( 119): NOUN:113, AUX:6
