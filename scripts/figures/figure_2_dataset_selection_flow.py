@@ -9,7 +9,7 @@ STEPS = (
     ("Minimum\nduration", "Audio < 0.5 s", 18_992),
     ("Speech\nrate", "Rate > 4\nwords/s", 16_235),
     ("Adult\noverlap", "Overlap\n≥ 100 ms", 6_766),
-    ("Longitudinal\nutterance cap", "", 0),
+    ("Longitudinal\nutterance\ncap", "", 0),
     ("MLU\nbalancing", "MLU\nbalancing", 39_834),
     ("Maximum\nduration", "Audio > 30 s", 48),
 )
@@ -19,6 +19,6 @@ def render(config: dict) -> None:
     output = config["figure_dir"] / "figure_2_dataset_selection_flow.png"
     save_selection_flow(
         "Timestamped\nutterances", INITIAL_UTTERANCES, STEPS, output,
-        font_scale=2, figsize=(12.5, 4.8), percentage_separator="\n",
+        font_scale=2.2, figsize=(13.2, 5.4), percentage_separator="\n",
     )
     print(f"Wrote {output} (manuscript snapshot)")

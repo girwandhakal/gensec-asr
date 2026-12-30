@@ -60,7 +60,7 @@ def save_corpus_figure(rows: list[dict], output_path: Path) -> None:
             axes.annotate(
                 f"{value:+.1f}", (value, position),
                 xytext=(5 if value >= 0 else -5, 0), textcoords="offset points",
-                ha="left" if value >= 0 else "right", va="center", fontsize=9,
+                ha="left" if value >= 0 else "right", va="center", fontsize=10,
             )
 
         labels = [
@@ -69,7 +69,7 @@ def save_corpus_figure(rows: list[dict], output_path: Path) -> None:
             f"{row['utterances']:,} utterances)"
             for row in rows
         ]
-        axes.set_yticks(range(len(rows)), labels, fontsize=9)
+        axes.set_yticks(range(len(rows)), labels, fontsize=10)
         axes.tick_params(axis="y", length=0, pad=8)
         axes.set_ylim(len(rows) - 0.4, -0.6)
 
@@ -93,6 +93,6 @@ def save_corpus_figure(rows: list[dict], output_path: Path) -> None:
 
 
 def render(config: dict, rows: list[dict]) -> None:
-    output_path = config["figure_dir"] / "figure_6_wer_change_by_corpus.png"
+    output_path = config["figure_dir"] / "figure_4_wer_change_by_corpus.png"
     save_corpus_figure(rows, output_path)
     print(f"Wrote {output_path}")

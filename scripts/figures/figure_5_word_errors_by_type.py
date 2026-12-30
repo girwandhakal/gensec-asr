@@ -8,7 +8,7 @@ from .style import PLOT_STYLE
 
 
 def error_type_rows(
-    metrics: dict, model_label: str = "Whisper + FLAN-T5", *,
+    metrics: dict, model_label: str = "Whisper + LLM", *,
     baseline_key="whisper_1best", baseline_label="Whisper",
 ) -> list[dict]:
     """Check the stacked counts against the totals reported by evaluation."""
@@ -60,13 +60,13 @@ def save_error_type_figure(rows: list[dict], output_path: Path) -> None:
                 if count:
                     axes.text(
                         left + count / 2, position, f"{count:,}",
-                        ha="center", va="center", color=text_color, fontsize=9,
+                        ha="center", va="center", color=text_color, fontsize=10,
                     )
                 left += count
 
             axes.annotate(
                 f"{row['total']:,}", (row["total"], position), xytext=(7, 0),
-                textcoords="offset points", va="center", weight="bold", fontsize=10,
+                textcoords="offset points", va="center", weight="bold", fontsize=11,
             )
 
         largest = max(row["total"] for row in rows)
@@ -84,7 +84,7 @@ def save_error_type_figure(rows: list[dict], output_path: Path) -> None:
         axes.set_axisbelow(True)
         axes.legend(
             loc="lower left", bbox_to_anchor=(0, 1.05), frameon=False,
-            ncol=3, fontsize=9, handlelength=1, handletextpad=0.5, columnspacing=1.2,
+            ncol=3, fontsize=10, handlelength=1, handletextpad=0.5, columnspacing=1.2,
         )
 
         output_path.parent.mkdir(parents=True, exist_ok=True)

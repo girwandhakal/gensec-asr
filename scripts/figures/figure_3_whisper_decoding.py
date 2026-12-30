@@ -12,7 +12,7 @@ def render(config: dict) -> None:
     neutral, greedy_fill, sample_fill = "#F5F8F9", "#EBF4F5", "#FAF0E8"
 
     def label(x, y, text, size=9, bold=False, align="center", color=ink):
-        axes.text(x, y, text, fontsize=2 * size, fontweight="bold" if bold else "normal",
+        axes.text(x, y, text, fontsize=2.2 * size, fontweight="bold" if bold else "normal",
                   ha=align, va="center", color=color)
 
     def frame(x, y, width, height, color=gray, fill=neutral, style="solid"):
@@ -21,11 +21,11 @@ def render(config: dict) -> None:
             edgecolor=color, facecolor=fill, linewidth=.9, linestyle=style,
         ))
 
-    def box(x, y, width, height, title, detail="", color=gray, fill=neutral):
+    def box(x, y, width, height, title, detail="", color=gray, fill=neutral, title_size=9.1):
         frame(x, y, width, height, color, fill)
-        label(x + width / 2, y + height * (.76 if detail else .5), title, 9.7, True)
+        label(x + width / 2, y + height * (.75 if detail else .5), title, title_size, True)
         if detail:
-            label(x + width / 2, y + height * .31, detail, 8.6)
+            label(x + width / 2, y + height * .30, detail, 8.3)
 
     def line(points, color=gray):
         xs, ys = zip(*points)
@@ -70,17 +70,17 @@ def render(config: dict) -> None:
         orange, sample_fill)
     arrow(25, 43.5, 25, 41.5, blue)
     arrow(75, 43.5, 75, 41.5, orange)
-    box(2.25, 35.5, 45.5, 6, "One baseline transcript", color=blue, fill=greedy_fill)
-    box(52.25, 35.5, 45.5, 6, "Ten sampled transcripts", color=orange, fill=sample_fill)
+    box(2.25, 34.9, 45.5, 6.8, "One baseline transcript", color=blue, fill=greedy_fill, title_size=8.3)
+    box(52.25, 34.9, 45.5, 6.8, "Ten sampled transcripts", color=orange, fill=sample_fill, title_size=8.3)
 
-    line([(25, 35.5), (25, 33.5), (50, 33.5)], blue)
-    line([(75, 35.5), (75, 33.5), (50, 33.5)], orange)
+    line([(25, 34.9), (25, 33.5), (50, 33.5)], blue)
+    line([(75, 34.9), (75, 33.5), (50, 33.5)], orange)
     arrow(50, 33.5, 50, 32.5)
     box(25, 22.8, 50, 9.7, "Build correction dataset", "Hypotheses + target")
     arrow(50, 22.8, 50, 19.8)
 
     # Example from the saved correction dataset, record a1d67ebd_682893_683954_185.
-    label(3, 22, "Example", 9.6, True, "left")
+    label(3, 21.8, "Example", 9.6, True, "left")
     frame(3, 1.2, 94, 18.6)
     line([(51, 2.7), (51, 18.25)], "#A8B7BF")
     label(6, 16.7, "Input (hypotheses)", 9.6, True, "left")

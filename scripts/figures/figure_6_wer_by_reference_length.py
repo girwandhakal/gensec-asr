@@ -46,7 +46,7 @@ def figure_rows(metrics: dict, baseline_key="whisper_1best") -> list[dict]:
     return rows
 
 
-def save_reference_length_figure(rows: list[dict], output_path: Path, model_label: str = "Whisper + FLAN-T5", baseline_label: str = "Whisper") -> None:
+def save_reference_length_figure(rows: list[dict], output_path: Path, model_label: str = "Whisper + LLM", baseline_label: str = "Whisper") -> None:
     """Export a grayscale APA-style figure as a 600-dpi PNG."""
     import matplotlib.pyplot as plt
     from matplotlib.ticker import MultipleLocator
@@ -77,7 +77,7 @@ def save_reference_length_figure(rows: list[dict], output_path: Path, model_labe
             ):
                 axes.annotate(
                     f"{row[key]:.2f}", (row[key], position), xytext=(0, offset),
-                    textcoords="offset points", ha="center", va=alignment, fontsize=9,
+                    textcoords="offset points", ha="center", va=alignment, fontsize=10.5,
                 )
 
         labels = [f"{row['label']}\n($n$ = {row['utterances']:,})" for row in rows]
@@ -95,7 +95,7 @@ def save_reference_length_figure(rows: list[dict], output_path: Path, model_labe
         axes.set_axisbelow(True)
         axes.legend(
             loc="lower right", bbox_to_anchor=(1, 1.05), frameon=False,
-            ncol=2, fontsize=9, handletextpad=0.4, columnspacing=1.3,
+            ncol=2, fontsize=10.5, handletextpad=0.4, columnspacing=1.3,
         )
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -106,6 +106,6 @@ def save_reference_length_figure(rows: list[dict], output_path: Path, model_labe
 
 
 def render(config: dict, rows: list[dict], model_label: str) -> None:
-    output_path = config["figure_dir"] / "figure_4_wer_by_reference_length.png"
+    output_path = config["figure_dir"] / "figure_6_wer_by_reference_length.png"
     save_reference_length_figure(rows, output_path, model_label, recognizer_label(config))
     print(f"Wrote {output_path}")
