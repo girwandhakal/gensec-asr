@@ -16,6 +16,9 @@ ERROR_ORDER = ("S", "D", "I")
 def _summarize_slice(
     records: Iterable[UtteranceRecord], extra_key_fn=None, extra_name: str | None = None
 ) -> list[dict[str, object]]:
+    """Aggregate broad, collapsed, and UD POS counts, optionally grouped by one extra key."""
+    if (extra_key_fn is None) != (extra_name is None):
+        raise ValueError("extra_key_fn and extra_name must be supplied together")
     ref_words: Counter = Counter()
     error_totals: Counter = Counter()
     counts_broad: Counter = Counter()
@@ -67,6 +70,7 @@ def _summarize_slice(
 def _substitution_confusions(
     records: Iterable[UtteranceRecord], top_k: int
 ) -> list[dict[str, object]]:
+    """Count the top_k (ref_pos, hyp_pos) substitution pairs per system."""
     by_system: dict[str, Counter] = defaultdict(Counter)
     totals: Counter = Counter()
     for rec in records:
@@ -95,6 +99,7 @@ def _substitution_confusions(
 
 
 def _top_lexical(records: Iterable[UtteranceRecord], top_k: int) -> list[dict[str, object]]:
+    """Count the top_k lexical error items per (system, error_type, broad_class)."""
     buckets: dict[tuple[str, str, str], Counter] = defaultdict(Counter)
     for rec in records:
         for err in rec.errors:
@@ -119,6 +124,7 @@ def _top_lexical(records: Iterable[UtteranceRecord], top_k: int) -> list[dict[st
 
 
 def _diagnostics(records: Iterable[UtteranceRecord]) -> dict[str, object]:
+    """Summarize contraction tags, filler tagging consistency, and other-class share."""
     contraction_tags: dict[str, Counter] = defaultdict(Counter)
     filler_tags: dict[str, Counter] = defaultdict(Counter)
     other_error_counts: Counter = Counter()

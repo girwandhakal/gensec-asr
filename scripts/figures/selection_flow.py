@@ -3,6 +3,8 @@
 from collections.abc import Sequence
 from pathlib import Path
 
+from .style import save_figure
+
 
 def save_selection_flow(
     input_label: str,
@@ -44,10 +46,12 @@ def save_selection_flow(
         axes.text(index + 1, .09, f"{retained:,}", ha="center", weight="bold",
                   color=ink, fontsize=font_size)
         if removed:
+            # Smoothstep (3t^2 - 2t^3) draws an S-shaped ribbon for removed utterances.
             t = np.linspace(0, 1, 100)
             x = index + .78 * t
             top = -kept_height + (-1.32 + drop_height + kept_height) * (3 * t**2 - 2 * t**3)
             axes.fill_between(x, top - drop_height, top, color=removed_color, linewidth=0)
+            # Keep tiny nonzero removals visible as a dotted hairline.
             if drop_height < .003:
                 axes.plot(x, top - drop_height / 2, color=ink, lw=.8, linestyle=":")
             label = f"{reason}\n{removed:,}{percentage_separator}({removed / entering:.2%})"
@@ -63,8 +67,4 @@ def save_selection_flow(
                  Patch(color=removed_color, label="Removed")],
         loc="lower left", ncols=2, frameon=False, fontsize=legend_font_size * font_scale,
     )
-    output.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        figure.savefig(output, dpi=300)
-    finally:
-        plt.close(figure)
+    save_figure(figure, output, dpi=300)

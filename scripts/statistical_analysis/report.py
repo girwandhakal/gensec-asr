@@ -1,7 +1,6 @@
 """Render all Stage 6 artifacts from the same numeric results."""
 
-import csv
-import json
+from io_utils import atomic_write_json, atomic_write_text, write_csv
 
 from .bootstrap import format_pooled
 from .child_metrics import CHILD_COLUMNS
@@ -122,33 +121,25 @@ def render_analysis_report(results):
     return "\n".join(lines) + "\n"
 
 
-def write_table(path, rows):
-    fields = list(dict.fromkeys(key for row in rows for key in row))
-    with path.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields)
-        writer.writeheader()
-        for row in rows:
-            writer.writerow(
-                {k: json.dumps(v) if isinstance(v, (dict, list)) else v for k, v in row.items()}
-            )
-
-
 def write_analysis_tables(output, frame, results):
     frame[CHILD_COLUMNS].to_csv(output / "per_child_wer.csv", index=False)
     groups = {"overall": results["overall"], **results["groups"]}
-    write_table(output / "group_summary.csv", [dict(group=g, **row) for g, row in groups.items()])
+    write_csv(
+        output / "group_summary.csv",
+        [dict(group=g, **row) for g, row in groups.items()],
+        serialize_nested=True,
+    )
     for file, key in (
         ("population_summary", "population_rows"),
         ("corpus_comparisons", "corpora"),
         ("threshold_sensitivity", "thresholds"),
     ):
-        write_table(output / f"{file}.csv", results[key])
+        write_csv(output / f"{file}.csv", results[key], serialize_nested=True)
 
 
 def write_analysis_metrics(output, frame, results):
     report = render_analysis_report(results)
-    metrics = json.dumps(results, indent=2, allow_nan=False)
     write_analysis_tables(output, frame, results)
-    (output / "statistical_report.txt").write_text(report, encoding="utf-8")
-    (output / "statistical_metrics.json").write_text(metrics, encoding="utf-8")
+    atomic_write_text(output / "statistical_report.txt", report)
+    atomic_write_json(output / "statistical_metrics.json", results, allow_nan=False)
     return report

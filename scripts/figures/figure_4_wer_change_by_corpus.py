@@ -3,19 +3,19 @@
 import math
 from pathlib import Path
 
-from config import GENSEC_SYSTEM
+from config import BASELINE_SYSTEM, GENSEC_SYSTEM
 
-from .style import PLOT_STYLE
+from .style import PLOT_STYLE, save_figure
 
 
-def corpus_rows(metrics: dict, baseline_key="whisper_1best") -> list[dict]:
+def corpus_rows(metrics: dict) -> list[dict]:
     """Order corpora by absolute improvement, with all test utterances included."""
     if not metrics.get("by_corpus"):
         raise ValueError("Corpus metrics are missing; rerun scripts/evaluate.py first.")
 
     rows = []
     for corpus in metrics["by_corpus"]:
-        baseline = corpus["systems"][baseline_key]
+        baseline = corpus["systems"][BASELINE_SYSTEM]
         corrected = corpus["systems"][GENSEC_SYSTEM]
         if (baseline["utterances"], baseline["reference_words"]) != (
             corrected["utterances"], corrected["reference_words"]
@@ -31,7 +31,7 @@ def corpus_rows(metrics: dict, baseline_key="whisper_1best") -> list[dict]:
             "reference_words": baseline["reference_words"], "reduction": reduction,
         })
 
-    baseline = metrics[baseline_key]
+    baseline = metrics[BASELINE_SYSTEM]
     if (sum(row["utterances"] for row in rows), sum(row["reference_words"] for row in rows)) != (
         baseline["utterances"], baseline["reference_words"]
     ):
@@ -85,14 +85,9 @@ def save_corpus_figure(rows: list[dict], output_path: Path) -> None:
         axes.grid(axis="x", color="0.9", linewidth=0.5)
         axes.set_axisbelow(True)
 
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            figure.savefig(output_path, dpi=600, facecolor="white")
-        finally:
-            plt.close(figure)
+        save_figure(figure, output_path, dpi=600, facecolor="white")
 
 
 def render(config: dict, rows: list[dict]) -> None:
     output_path = config["figure_dir"] / "figure_4_wer_change_by_corpus.png"
     save_corpus_figure(rows, output_path)
-    print(f"Wrote {output_path}")

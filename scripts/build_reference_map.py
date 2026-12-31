@@ -11,11 +11,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from audio_filter import audio_filter
 from config import load_config
+from io_utils import atomic_write_json
 
-REQUIRED_COLUMNS = {"utterance_id", "utterance", "audio_path", "raw_utterance",
-                    "corpus", "group", "child_id"}
+REQUIRED_COLUMNS = {
+    "utterance_id", "utterance", "audio_path", "raw_utterance",
+    "corpus", "group", "child_id",
+}
+
 
 def build_reference_map(config: dict) -> tuple[dict[str, str], dict[str, dict]]:
+    """Validate finalized audio/reference pairs and write alignment audit counts."""
     report_path = config["reference_report_csv"]
     media_dir = config["media_dir"].resolve()
     csv.field_size_limit(10_000_000)
@@ -43,12 +48,13 @@ def build_reference_map(config: dict) -> tuple[dict[str, str], dict[str, dict]]:
                 raise ValueError(f"Missing or duplicate utterance ID on report row {line}: {uid}")
             seen.add(uid)
             relative = Path(row["audio_path"])
-            if not row["audio_path"] or relative.is_absolute() or ".." in relative.parts:
+            if relative.is_absolute() or ".." in relative.parts:
                 raise ValueError(f"Audio path escapes media directory on report row {line}")
             if relative.parent not in directories:
                 parent = (media_dir / relative.parent).resolve()
                 if not parent.is_relative_to(media_dir):
                     raise ValueError(f"Audio path escapes media directory on report row {line}")
+                # Cache per-directory listings (ignoring symlinks) instead of stat-ing per row.
                 files = {}
                 if parent.is_dir():
                     with os.scandir(parent) as entries:
@@ -73,27 +79,26 @@ def build_reference_map(config: dict) -> tuple[dict[str, str], dict[str, dict]]:
     print(f"Upstream exclusions: {dict(exclusions)}")
     if "data_dir" in config:
         audit_path = config["data_dir"] / "reference_alignment_exclusions.json"
-        audit_path.parent.mkdir(parents=True, exist_ok=True)
-        audit_path.write_text(json.dumps([
+        atomic_write_json(audit_path, [
             {"group": group, "corpus": corpus, "reason": reason, "count": count}
             for (group, corpus, reason), count in sorted(alignment_audit.items())
-        ], indent=2), encoding="utf-8")
-        (config["data_dir"] / "reference_alignment_drops.json").write_text(
-            json.dumps(alignment_drops, indent=2), encoding="utf-8")
-        (config["data_dir"] / "reference_import_counts.json").write_text(
-            json.dumps({"retained": len(references), "excluded": dict(exclusions)}, indent=2),
-            encoding="utf-8",
+        ])
+        atomic_write_json(config["data_dir"] / "reference_alignment_drops.json", alignment_drops)
+        atomic_write_json(
+            config["data_dir"] / "reference_import_counts.json",
+            {"retained": len(references), "excluded": dict(exclusions)},
         )
         print(f"Wrote {audit_path}")
     return references, metadata
+
 
 def main(config: dict | None = None) -> None:
     if config is None:
         config = load_config()
     references, metadata = build_reference_map(config)
-    config["reference_map_path"].parent.mkdir(parents=True, exist_ok=True)
-    config["reference_map_path"].write_text(json.dumps(references, ensure_ascii=False, indent=2), encoding="utf-8")
-    config["metadata_path"].write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write_json(config["reference_map_path"], references)
+    atomic_write_json(config["metadata_path"], metadata)
+
 
 if __name__ == "__main__":
     main()

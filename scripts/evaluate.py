@@ -11,13 +11,15 @@ on the identical set of utterances, or the comparison means nothing.
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from heapq import nlargest
 from pathlib import Path
 from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import GENSEC_SYSTEM, baseline_system, clip_seconds, load_config, predictions_path
+from config import BASELINE_SYSTEM, GENSEC_SYSTEM, LENGTH_BUCKETS, clip_seconds, load_config, predictions_path
+from io_utils import atomic_write_json, atomic_write_text
 from reference_io import read_prediction_rows
 from statistical_analysis import child_metrics
 from statistical_analysis.bootstrap import bootstrap_pooled_wer, format_pooled
@@ -26,11 +28,11 @@ from text import normalize_prediction_for_scoring
 WORST_EXAMPLES = 10
 
 
-def align(reference: list[str], hypothesis: list[str]) -> list[tuple[str, int]]:
-    """Levenshtein backtrace as (operation, reference index) steps.
+def align(reference: list[str], hypothesis: list[str]) -> list[tuple[str, int, int]]:
+    """Levenshtein backtrace as (operation, reference_index, hypothesis_index) steps.
 
-    Operations are M/S/D/I; the index is the reference word the step consumed,
-    or -1 for an insertion, which consumes none.
+    Operations are M/S/D/I; an index is -1 when that side consumed no word
+    (insertions consume no reference word, deletions consume no hypothesis word).
     """
     rows, columns = len(reference) + 1, len(hypothesis) + 1
     costs = [[0] * columns for _ in range(rows)]
@@ -55,18 +57,18 @@ def align(reference: list[str], hypothesis: list[str]) -> list[tuple[str, int]]:
             costs[i][j] = best
             operations[i][j] = "S" if best == substitution else ("D" if best == deletion else "I")
 
-    steps: list[tuple[str, int]] = []
+    steps: list[tuple[str, int, int]] = []
     i, j = len(reference), len(hypothesis)
     while i > 0 or j > 0:
         operation = operations[i][j]
         if operation in ("M", "S"):
-            steps.append((operation, i - 1))
+            steps.append((operation, i - 1, j - 1))
             i, j = i - 1, j - 1
         elif operation == "D":
-            steps.append((operation, i - 1))
+            steps.append((operation, i - 1, -1))
             i -= 1
         else:
-            steps.append((operation, -1))
+            steps.append((operation, -1, j - 1))
             j -= 1
 
     return steps
@@ -76,9 +78,9 @@ def count_errors(reference: list[str], hypothesis: list[str]) -> tuple[int, int,
     """Substitutions, deletions and insertions between two word sequences."""
     steps = align(reference, hypothesis)
     return (
-        sum(operation == "S" for operation, _ in steps),
-        sum(operation == "D" for operation, _ in steps),
-        sum(operation == "I" for operation, _ in steps),
+        sum(operation == "S" for operation, _, _ in steps),
+        sum(operation == "D" for operation, _, _ in steps),
+        sum(operation == "I" for operation, _, _ in steps),
     )
 
 
@@ -152,7 +154,7 @@ def candidates(nbest: dict, utterance_id: str) -> list[str]:
     return list(dict.fromkeys(text for text in texts if text))
 
 
-def collect_systems(config: dict, nbest: dict) -> dict[str, list[tuple[str, str, str]]]:
+def collect_systems(nbest: dict, config: dict) -> dict[str, list[tuple[str, str, str]]]:
     """Build (id, truth, prediction) triples for each system, on the same utterances."""
     rows = read_prediction_rows(predictions_path(config))
     for row in rows:
@@ -161,7 +163,7 @@ def collect_systems(config: dict, nbest: dict) -> dict[str, list[tuple[str, str,
             raise ValueError(f"Missing paired prediction for {uid}")
 
     systems = {
-        baseline_system(config): [(row["id"], row["truth"], nbest[row["id"]]["1best_text"]) for row in rows],
+        BASELINE_SYSTEM: [(row["id"], row["truth"], nbest[row["id"]]["1best_text"]) for row in rows],
         GENSEC_SYSTEM: [(row["id"], row["truth"], row["prediction"]) for row in rows],
     }
 
@@ -173,15 +175,6 @@ def collect_systems(config: dict, nbest: dict) -> dict[str, list[tuple[str, str,
     ]
 
     return systems
-
-
-LENGTH_BUCKETS = [
-    ("1 word", 1, 1),
-    ("2 words", 2, 2),
-    ("3-5 words", 3, 5),
-    ("6-10 words", 6, 10),
-    ("11+ words", 11, 10**6),
-]
 
 # The same question asked of the audio rather than the transcript. Reference
 # length and clip duration disagree about which utterances are hard - Whisper
@@ -223,7 +216,7 @@ def reference_length_metrics(systems: dict) -> list[dict]:
     for label, low, high in LENGTH_BUCKETS:
         scores = {}
         for name, triples in systems.items():
-            subset = [t for t in triples if low <= len(t[1].split()) <= high]
+            subset = [t for t in triples if len(t[1].split()) >= low and (high is None or len(t[1].split()) <= high)]
             scores[name] = score(subset)
 
         buckets.append({"label": label, "systems": scores})
@@ -231,7 +224,7 @@ def reference_length_metrics(systems: dict) -> list[dict]:
     return buckets
 
 
-def corpus_metrics(systems: dict, metadata: dict, baseline_key="whisper_1best") -> list[dict]:
+def corpus_metrics(systems: dict, metadata: dict) -> list[dict]:
     """Pool word errors within corpus and count all contributing test children."""
     grouped = {}
     for name, triples in systems.items():
@@ -244,7 +237,7 @@ def corpus_metrics(systems: dict, metadata: dict, baseline_key="whisper_1best") 
 
     rows = []
     for corpus, subsets in sorted(grouped.items()):
-        children = {metadata[row[0]]["child_id"] for row in subsets[baseline_key]}
+        children = {metadata[row[0]]["child_id"] for row in subsets[BASELINE_SYSTEM]}
         scores = {name: score(triples) for name, triples in subsets.items()}
         rows.append({"corpus": corpus, "children": len(children), "systems": scores})
 
@@ -254,22 +247,21 @@ def corpus_metrics(systems: dict, metadata: dict, baseline_key="whisper_1best") 
 def main(config: dict | None = None) -> None:
     config = config or load_config()
 
-    baseline_key = baseline_system(config)
     predictions = predictions_path(config)
     if not predictions.is_file():
         raise SystemExit(f"Missing predictions: {predictions}")
 
     nbest = json.loads(config["nbest_path"].read_text(encoding="utf-8"))
     systems = {
-        key: [score_row(row) for row in rows] for key, rows in collect_systems(config, nbest).items()
+        key: [score_row(row) for row in rows] for key, rows in collect_systems(nbest, config).items()
     }
     results = {name: score(pairs) for name, pairs in systems.items()}
 
     metadata = json.loads(config["metadata_path"].read_text(encoding="utf-8"))
     children = child_metrics.aggregate_child_errors(
-        systems[baseline_key], systems[GENSEC_SYSTEM], metadata
+        systems[BASELINE_SYSTEM], systems[GENSEC_SYSTEM], metadata
     )
-    for prefix, system in (("whisper", baseline_key), ("gensec", GENSEC_SYSTEM)):
+    for prefix, system in (("whisper", BASELINE_SYSTEM), ("gensec", GENSEC_SYSTEM)):
         if (
             children.n_utterances.sum() != results[system]["utterances"]
             or children.ref_words.sum() != results[system]["reference_words"]
@@ -290,9 +282,9 @@ def main(config: dict | None = None) -> None:
         "confidence": 1 - settings["alpha"],
         "seed": config["seed"],
         "interval": "percentile-linear",
-        "systems": [baseline_key, GENSEC_SYSTEM],
+        "systems": [BASELINE_SYSTEM, GENSEC_SYSTEM],
     }
-    scoring = child_metrics.provenance(config, predictions)
+    scoring = child_metrics.scoring_metadata(config)
 
     lines = [
         "GenSEC evaluation",
@@ -309,13 +301,13 @@ def main(config: dict | None = None) -> None:
         )
 
     # Positive means fewer errors than the raw ASR baseline - the whole point.
-    baseline = results[baseline_key]["wer"]
+    baseline = results[BASELINE_SYSTEM]["wer"]
     for name, result in results.items():
-        if name != baseline_key and baseline:
+        if name != BASELINE_SYSTEM and baseline:
             reduction = (baseline - result["wer"]) / baseline
             verdict = "better" if reduction > 0 else "worse"
             lines.append(
-                f"\n{name} vs {baseline_key}: {reduction:+.2%} relative WER reduction ({verdict})"
+                f"\n{name} vs {BASELINE_SYSTEM}: {reduction:+.2%} relative WER reduction ({verdict})"
             )
 
     lines += ["", *format_pooled(significance_summary, method)]
@@ -337,7 +329,7 @@ def main(config: dict | None = None) -> None:
     lines.append(f"{'':<28}{'utts':>8}{'WER':>10}{'exact':>10}")
     length_metrics = reference_length_metrics(systems)
     for bucket in length_metrics:
-        if not bucket["systems"][baseline_key]["utterances"]:
+        if not bucket["systems"][BASELINE_SYSTEM]["utterances"]:
             continue
 
         lines.append(bucket["label"])
@@ -386,25 +378,23 @@ def main(config: dict | None = None) -> None:
     report = "\n".join(lines)
     metrics = results.copy()
     metrics["by_reference_length"] = length_metrics
-    metrics["by_corpus"] = corpus_metrics(systems, metadata, baseline_key)
+    metrics["by_corpus"] = corpus_metrics(systems, metadata)
     output = config["results_dir"] / "analysis"
     output.mkdir(parents=True, exist_ok=True)
     path = output / "child_error_totals.csv"
-    children.to_csv(path, index=False)
+    temporary = path.with_suffix(".csv.tmp")
+    children.to_csv(temporary, index=False)
+    temporary.replace(path)
     print(report)
-    (config["results_dir"] / "wer_report.txt").write_text(report, encoding="utf-8")
+    atomic_write_text(config["results_dir"] / "wer_report.txt", report)
 
-    metrics.update(scoring=scoring, totals_sha256=child_metrics.digest(path),
-                   bootstrap_method=method, significance=significance_summary,
-                   git_commit=_git_commit())
-    (config["results_dir"] / "metrics.json").write_text(
-        json.dumps(metrics, indent=2), encoding="utf-8"
-    )
+    metrics.update(scoring=scoring, bootstrap_method=method,
+                   significance=significance_summary, git_commit=_git_commit())
+    atomic_write_json(config["results_dir"] / "metrics.json", metrics)
     print(f"\nWrote {config['results_dir'] / 'wer_report.txt'}")
 
 
 def _git_commit() -> str | None:
-    import subprocess
     try:
         return subprocess.check_output(
             ["git", "rev-parse", "HEAD"],

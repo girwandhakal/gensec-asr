@@ -20,6 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from audio_filter import audio_filter
 from config import load_config
+from io_utils import atomic_write_json
 
 
 def collect_hypotheses(entry: dict, limit: int) -> list[str]:
@@ -59,9 +60,7 @@ def build_dataset(config: dict) -> tuple[list[dict], list[dict]]:
             reason = "empty_reference"
         elif (alignment_issue := audio_filter(utterance_id, reference, config)):
             reason = alignment_issue
-        elif len(hypotheses) < config["min_hypotheses"] and not (
-            config.get("keep_empty_hypotheses") and not hypotheses
-        ):
+        elif len(hypotheses) < config["min_hypotheses"]:
             reason = "fewer_than_min_unique_hypotheses"
         else:
             kept.append({"id": utterance_id, "input": hypotheses, "output": reference})
@@ -82,20 +81,15 @@ def build_dataset(config: dict) -> tuple[list[dict], list[dict]]:
 def main(config: dict | None = None) -> None:
     config = config or load_config()
 
-    for path in (config["nbest_path"], config["reference_map_path"]):
+    for path in (config["nbest_path"], config["reference_map_path"], config["metadata_path"]):
         if not path.is_file():
             raise SystemExit(f"Missing input: {path}")
 
     kept, dropped = build_dataset(config)
     total = len(kept) + len(dropped)
 
-    config["processed_path"].parent.mkdir(parents=True, exist_ok=True)
-    config["processed_path"].write_text(
-        json.dumps(kept, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    config["dropped_path"].write_text(
-        json.dumps(dropped, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    atomic_write_json(config["processed_path"], kept)
+    atomic_write_json(config["dropped_path"], dropped)
 
     print(f"Utterances seen: {total:,}")
     print(f"Kept:            {len(kept):,} ({len(kept) / total:.1%})" if total else "Kept: 0")
@@ -110,10 +104,10 @@ def main(config: dict | None = None) -> None:
         audit[(item.get("group") or meta.get("group", "unknown"),
                item.get("corpus") or meta.get("corpus", "unknown"), item["reason"])] += 1
     audit_path = config["data_dir"] / "alignment_exclusions.json"
-    audit_path.write_text(json.dumps([
+    atomic_write_json(audit_path, [
         {"group": group, "corpus": corpus, "reason": reason, "count": count}
         for (group, corpus, reason), count in sorted(audit.items())
-    ], indent=2), encoding="utf-8")
+    ])
     print(f"Wrote {audit_path}")
 
     # How much disagreement the corrector actually gets to work with.

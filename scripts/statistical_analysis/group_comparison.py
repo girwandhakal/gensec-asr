@@ -38,6 +38,7 @@ def welch_comparison(frame, alpha):
 
 
 def corpus_weights(frame):
+    """Compute Mantel-Haenszel variance-minimizing weights across overlapping corpora."""
     weights = {}
     for corpus, subset in frame.groupby("corpus"):
         lt = int((subset.group == "LT").sum())
@@ -73,6 +74,7 @@ def adjusted_group_comparison(frame, alpha):
     expected = float(sum(w * (cell.loc[c, "LT"] - cell.loc[c, "TD"]) for c, w in weights.items()))
     if np.linalg.matrix_rank(x) < x.shape[1] or len(y) <= x.shape[1]:
         return {**info, **unavailable("Insufficient residual degrees of freedom", expected)}
+    # HC3 divides residuals by (1 - h_ii), so any unit-leverage row makes SE undefined.
     leverage = np.sum(x * np.linalg.pinv(x).T, axis=1)
     if np.any(leverage >= 1 - 1e-12):
         return {**info, **unavailable("Unit leverage", expected)}

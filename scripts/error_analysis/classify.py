@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from config import LENGTH_BUCKETS
+
 POS_TO_CLASS: dict[str, str] = {
     "NOUN": "content",
     "PROPN": "content",
@@ -25,14 +27,6 @@ POS_TO_CLASS: dict[str, str] = {
 }
 
 STANDARD_FILLERS: frozenset[str] = frozenset({"mm", "um", "uh", "mhm", "hmm", "hm", "mhmm"})
-
-LENGTH_BUCKETS: tuple[tuple[str, int, int | None], ...] = (
-    ("1 word", 1, 1),
-    ("2 words", 2, 2),
-    ("3-5 words", 3, 5),
-    ("6-10 words", 6, 10),
-    ("11+ words", 11, None),
-)
 
 
 def broad_class(pos_tag: str) -> str:

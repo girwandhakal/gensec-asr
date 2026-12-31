@@ -2,22 +2,14 @@
 
 from __future__ import annotations
 
-import csv
-import json
 from collections.abc import Mapping, Sequence
 from pathlib import Path
+
+from io_utils import atomic_write_json, atomic_write_text, write_csv
 
 from .aggregate import BROAD_ORDER, ERROR_ORDER
 
 ERROR_LABELS = {"S": "Substitutions", "D": "Deletions", "I": "Insertions"}
-
-
-def _write_csv(path: Path, rows: Sequence[Mapping[str, object]], columns: Sequence[str]) -> None:
-    with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(columns))
-        writer.writeheader()
-        for row in rows:
-            writer.writerow({col: row.get(col, "") for col in columns})
 
 
 def format_report(analysis: Mapping[str, object]) -> str:
@@ -31,7 +23,6 @@ def format_report(analysis: Mapping[str, object]) -> str:
         f"Tagger: {prov.get('backend')} / {prov.get('model')} "
         f"(v{prov.get('model_version')}, spaCy v{prov.get('spacy_version')})",
         f"Predictions SHA-256: {prov.get('predictions_sha256', 'unknown')}",
-        f"Totals SHA-256: {prov.get('totals_sha256', 'unknown')}",
         "Reconciliation: PASSED",
         "",
     ]
@@ -99,33 +90,33 @@ def write_error_analysis(output_dir: Path, analysis: Mapping[str, object]) -> st
         "ref_words",
         "total_errors",
     )
-    _write_csv(output_dir / "error_pos_summary.csv", analysis["summary"], base_cols)
-    _write_csv(
+    write_csv(output_dir / "error_pos_summary.csv", analysis["summary"], base_cols)
+    write_csv(
         output_dir / "error_pos_by_group.csv",
         analysis["by_group"],
         ("system", "group", *base_cols[1:]),
     )
-    _write_csv(
+    write_csv(
         output_dir / "error_pos_by_corpus.csv",
         analysis["by_corpus"],
         ("system", "corpus", *base_cols[1:]),
     )
-    _write_csv(
+    write_csv(
         output_dir / "error_pos_by_length.csv",
         analysis["by_length"],
         ("system", "length_bucket", *base_cols[1:]),
     )
-    _write_csv(
+    write_csv(
         output_dir / "error_substitution_confusions.csv",
         analysis["substitution_confusions"],
         ("system", "ref_pos", "hyp_pos", "ref_class", "hyp_class", "count", "pct_of_substitutions"),
     )
-    _write_csv(
+    write_csv(
         output_dir / "error_top_lexical.csv",
         analysis["top_lexical"],
         ("system", "error_type", "broad_class", "pos", "ref_token", "hyp_token", "count"),
     )
-    _write_csv(
+    write_csv(
         output_dir / "error_examples.csv",
         analysis["examples"],
         (
@@ -142,9 +133,7 @@ def write_error_analysis(output_dir: Path, analysis: Mapping[str, object]) -> st
             "hypothesis",
         ),
     )
-    (output_dir / "error_analysis_metrics.json").write_text(
-        json.dumps(analysis, indent=2), encoding="utf-8"
-    )
+    atomic_write_json(output_dir / "error_analysis_metrics.json", analysis)
     text = format_report(analysis)
-    (output_dir / "error_analysis_report.txt").write_text(text, encoding="utf-8")
+    atomic_write_text(output_dir / "error_analysis_report.txt", text)
     return text

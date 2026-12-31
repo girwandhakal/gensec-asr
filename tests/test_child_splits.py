@@ -6,7 +6,7 @@ import unittest
 
 import pandas as pd
 
-from scripts.child_splits import make_splits, split_fingerprint, write_splits
+from scripts.child_splits import make_splits, write_splits
 
 
 class ChildSplitTests(unittest.TestCase):
@@ -66,18 +66,6 @@ class ChildSplitTests(unittest.TestCase):
                          {(group, corpus) for group in ("LT", "TD")
                           for corpus in ("CorpusA", "CorpusB")})
         self.assertEqual(len(strata), 4)
-
-    def test_fingerprint_changes_when_test_membership_changes_at_same_size(self):
-        before = make_splits(self.examples, self.config, self.metadata)
-        train_child = min(child for child in self.children(before.train) if "LT" in child)
-        test_child = min(child for child in self.children(before.test) if "LT" in child)
-        swap = {train_child: test_child, test_child: train_child}
-        for row in self.metadata.values():
-            row["child_id"] = swap.get(row["child_id"], row["child_id"])
-
-        after = make_splits(self.examples, self.config, self.metadata)
-        self.assertEqual(len(before.test), len(after.test))
-        self.assertNotEqual(split_fingerprint(before.test), split_fingerprint(after.test))
 
 
 if __name__ == "__main__":

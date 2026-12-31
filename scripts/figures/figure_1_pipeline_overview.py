@@ -1,5 +1,7 @@
 """Render the manuscript pipeline overview as a black-and-white PNG."""
 
+from .style import save_figure
+
 
 def render(config: dict) -> None:
     from matplotlib import pyplot as plt
@@ -8,7 +10,7 @@ def render(config: dict) -> None:
     steps = [
         "Acquire CHILDES data from TalkBank",
         "Clean utterances and prepare audio clips",
-        f"Transcribe audio with {config.get('asr_display_name', 'Whisper')}",
+        "Transcribe audio with Whisper",
         "Build the correction dataset",
         "Create training, validation, and test splits",
         "Fine-tune the LLM",
@@ -32,9 +34,4 @@ def render(config: dict) -> None:
                 },
             )
     output = config["figure_dir"] / "figure_1_pipeline_overview.png"
-    output.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        figure.savefig(output, dpi=400)
-    finally:
-        plt.close(figure)
-    print(f"Wrote {output}")
+    save_figure(figure, output, dpi=400)

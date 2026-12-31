@@ -8,33 +8,38 @@ unchanged on a laptop and on the HPC.
 from __future__ import annotations
 
 import os
+from functools import lru_cache
 from pathlib import Path
 
 import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ZERO_SHOT = "zero_shot"
+BASELINE_SYSTEM = "whisper_1best"
+RECOGNIZER_LABEL = "Whisper"
 GENSEC_SYSTEM = f"gensec_{ZERO_SHOT}"
+
+# Shared reference-length bins for evaluation reports and linguistic error analysis.
+LENGTH_BUCKETS: tuple[tuple[str, int, int | None], ...] = (
+    ("1 word", 1, 1),
+    ("2 words", 2, 2),
+    ("3-5 words", 3, 5),
+    ("6-10 words", 6, 10),
+    ("11+ words", 11, None),
+)
+
+
+@lru_cache(maxsize=1)
+def _baseline_defaults() -> dict:
+    """Read and cache baseline.yaml once per process for section defaults."""
+    baseline = PROJECT_ROOT / "configs" / "baseline.yaml"
+    return yaml.safe_load(baseline.read_text(encoding="utf-8"))
 
 
 def analysis_settings(config: dict) -> dict:
-    settings = dict(config.get("analysis", {}))
-    settings.pop("reference_group", None)  # Retired from archived configs.
-    if "bootstrap_iterations" in config:
-        legacy = config.pop("bootstrap_iterations")
-        if settings.setdefault("bootstrap_iterations", legacy) != legacy:
-            raise ValueError("Conflicting bootstrap_iterations settings")
-    required = {
-        "alpha",
-        "min_utterances",
-        "bootstrap_iterations",
-        "permutation_iterations",
-        "sensitivity_thresholds",
-    }
-    if not required.issubset(settings):
-        baseline = PROJECT_ROOT / "configs" / "baseline.yaml"
-        defaults = yaml.safe_load(baseline.read_text(encoding="utf-8"))["analysis"]
-        settings = {**defaults, **settings}
+    """Validate and fill defaults for the Stage 6 analysis section without mutating input."""
+    defaults = _baseline_defaults()["analysis"]
+    settings = {**defaults, **dict(config.get("analysis", {}))}
     thresholds = settings["sensitivity_thresholds"]
     for n in [
         settings["min_utterances"],
@@ -52,8 +57,8 @@ def analysis_settings(config: dict) -> dict:
 
 
 def error_analysis_settings(config: dict) -> dict:
-    baseline = PROJECT_ROOT / "configs" / "baseline.yaml"
-    defaults = yaml.safe_load(baseline.read_text(encoding="utf-8"))["error_analysis"]
+    """Validate and fill defaults for the spaCy POS error-analysis section."""
+    defaults = _baseline_defaults()["error_analysis"]
     settings = {**defaults, **dict(config.get("error_analysis", {}))}
     if not isinstance(settings["enabled"], bool):
         raise ValueError("error_analysis.enabled must be a boolean")
@@ -78,6 +83,7 @@ def error_analysis_settings(config: dict) -> dict:
 
 
 def load_config(path: Path | None = None) -> dict:
+    """Load YAML config and resolve all dataset, work, result, and figure paths."""
     path = path or PROJECT_ROOT / "configs" / "baseline.yaml"
     config = yaml.safe_load(path.read_text(encoding="utf-8"))
     config["config_path"] = path
@@ -134,14 +140,6 @@ def clip_seconds(utterance_id: str) -> float | None:
 
 def predictions_path(config: dict) -> Path:
     return config["predictions_dir"] / f"test_predictions_{ZERO_SHOT}.csv"
-
-
-def baseline_system(config: dict) -> str:
-    return "pasketti_1best" if "pasketti_revision" in config else "whisper_1best"
-
-
-def recognizer_label(config: dict) -> str:
-    return "Pasketti Word" if "pasketti_revision" in config else "Whisper"
 
 
 if __name__ == "__main__":
