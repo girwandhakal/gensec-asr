@@ -18,8 +18,6 @@ done, so a job that runs out of walltime just needs resubmitting.
 
 from __future__ import annotations
 
-import argparse
-import csv
 import hashlib
 import json
 import sys
@@ -29,6 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from config import clip_seconds, load_config
+from io_utils import atomic_write_json
 from text import clean_whisper_text, normalize_prediction_for_scoring
 
 
@@ -177,6 +176,7 @@ def transcribe_batch(
 # archived next to the results.
 DECODE_SIGNATURE_KEYS = (
     "asr_model_id",
+    "asr_model_revision",
     "seed",
     "asr_sample_pool_size",
     "temperature",
@@ -193,45 +193,9 @@ DECODE_SIGNATURE_KEYS = (
 def decode_signature(config: dict, *, raw_samples: bool = False) -> str:
     payload = {key: config[key] for key in DECODE_SIGNATURE_KEYS if key in config}
     payload["decode_method"] = "greedy_plus_sampled_v2"
-    if "pasketti_revision" in config:
-        payload.update(
-            decode_method="pasketti_vllm_per_utterance_seed_v1",
-            revision=config["pasketti_revision"],
-            max_tokens=config["pasketti_max_tokens"],
-        )
     if not raw_samples:
         payload["candidate_selection"] = "first_distinct"
     return json.dumps(payload, sort_keys=True, default=str)
-
-
-def pasketti_config(config: dict) -> dict:
-    from hashlib import sha256
-
-    settings = config["pasketti"]
-    config = dict(
-        config,
-        asr_model_id=settings["model_id"],
-        pasketti_revision=settings["revision"],
-        pasketti_max_tokens=settings["max_tokens"],
-        keep_empty_hypotheses=True,
-        asr_batch_size=settings["batch_size"],
-        asr_display_name="Pasketti Word",
-    )
-    for key in ("data_dir", "work_dir", "results_dir", "figure_dir"):
-        config[key] /= "pasketti-word"
-    data = config["data_dir"]
-    # Keep old decode caches available when sampling settings change.
-    stamp = sha256(decode_signature(config).encode()).hexdigest()[:16]
-    decode_dir = data / "decode" / stamp
-    config.update(
-        nbest_path=decode_dir / "nbest.json",
-        whisper_samples_path=decode_dir / "samples.json",
-        processed_path=data / "processed_gensec.json",
-        dropped_path=data / "dropped_gensec.json",
-        splits_dir=data / "splits",
-        predictions_dir=data / "predictions",
-    )
-    return config
 
 
 def check_decode_signature(config: dict, output_path: Path, cached: int) -> None:
@@ -257,24 +221,6 @@ def check_decode_signature(config: dict, output_path: Path, cached: int) -> None
 
     previous = stamp_path.read_text(encoding="utf-8")
     if previous != current:
-        # Duration bounds select eligible clips but do not change the decoded
-        # text of an eligible clip. Older caches included those bounds in the
-        # signature; retain their expensive ASR work and prune IDs below.
-        try:
-            old_payload = json.loads(previous)
-            new_payload = json.loads(current)
-        except json.JSONDecodeError:
-            old_payload, new_payload = None, None
-        if isinstance(old_payload, dict):
-            for key in ("min_clip_seconds", "max_clip_seconds"):
-                old_payload.pop(key, None)
-            # shortcut: legacy caches assume the recorded batch size 4; regenerate if an override was used.
-            if new_payload.get("asr_batch_size") == 4:
-                old_payload.setdefault("asr_batch_size", 4)
-        if old_payload == new_payload:
-            stamp_path.write_text(current, encoding="utf-8")
-            print(f"Updated compatible legacy decode signature: {output_path.name}")
-            return
         raise SystemExit(
             f"Decode settings changed since {output_path.name} was generated.\n"
             f"  cached ({cached:,} clips): {previous}\n"
@@ -287,8 +233,6 @@ def check_decode_signature(config: dict, output_path: Path, cached: int) -> None
 
 
 def generate_nbest(config: dict) -> None:
-    pasketti = "pasketti_revision" in config
-    keep_empty = pasketti or config.get("keep_empty_hypotheses", False)
     output_path = config["nbest_path"]
     output_path.parent.mkdir(parents=True, exist_ok=True)
     samples_path = config["whisper_samples_path"]
@@ -302,29 +246,21 @@ def generate_nbest(config: dict) -> None:
         results = json.loads(output_path.read_text(encoding="utf-8"))
         print(f"Resuming from {len(results):,} clips already transcribed")
 
-        # Requeue entries carrying no usable candidate at all. Note this catches
-        # only empty ones: min_hypotheses is 1, so a clip that collapsed to a
-        # single distinct string passes here and keeps its cached result. That
-        # collapse is a decoding problem, and a decoding change is what
-        # check_decode_signature() handles - this is not the check that
-        # rescues those 49,088 single-candidate clips.
+        # Requeue entries carrying fewer than min_hypotheses usable candidates.
         stale = [uid for uid, entry in results.items()
-                 if not keep_empty and len(entry.get("nbest", [])) < config["min_hypotheses"]]
+                 if len(entry.get("nbest", [])) < config["min_hypotheses"]]
         for uid in stale:
             del results[uid]
         if stale:
-            print(f"Discarding {len(stale):,} stale/collapsed entries for regeneration")
+            print(f"Discarding {len(stale):,} stale/empty entries for regeneration")
 
     check_decode_signature(config, output_path, len(results))
     check_decode_signature(config, samples_path, len(samples))
 
     def save() -> None:
-        # Save telemetry first so a persisted n-best entry has its raw samples.
-        for path, records in ((samples_path, samples), (output_path, results)):
-            temporary = path.with_suffix(".tmp")
-            with temporary.open("w", encoding="utf-8") as handle:
-                json.dump(records, handle, ensure_ascii=False, indent=2)
-            temporary.replace(path)
+        # Save raw samples first so every persisted n-best entry has its source pool.
+        atomic_write_json(samples_path, samples)
+        atomic_write_json(output_path, results)
 
     metadata = json.loads(config["metadata_path"].read_text(encoding="utf-8"))
     references = json.loads(config["reference_map_path"].read_text(encoding="utf-8"))
@@ -334,25 +270,14 @@ def generate_nbest(config: dict) -> None:
     selected = config.get("decode_ids", metadata)
     clips = sorted(config["media_dir"] / metadata[uid]["audio_path"] for uid in selected)
     eligible = {p.stem for p in clips}
-    audio_stamps = {}
-    if pasketti:
-        for path in clips:
-            stat = path.stat()
-            uid = path.stem
-            stamp = [metadata[uid]["audio_path"], stat.st_size, stat.st_mtime_ns]
-            audio_stamps[uid] = stamp
-            if samples.get(uid, {}).get("audio") != stamp:
-                samples.pop(uid, None)
-                results.pop(uid, None)
     removed = len(results.keys() - eligible)
-    if not pasketti:
-        results = {uid: entry for uid, entry in results.items() if uid in eligible}
-        samples = {uid: entry for uid, entry in samples.items() if uid in eligible}
+    results = {uid: entry for uid, entry in results.items() if uid in eligible}
+    samples = {uid: entry for uid, entry in samples.items() if uid in eligible}
     missing_samples = len(results.keys() - samples.keys())
     if missing_samples:
         print(f"Raw samples unavailable for {missing_samples:,} cached clips; "
               "only future decoding can record the original sampling pool")
-    if removed and not pasketti:
+    if removed:
         print(f"Ignoring {removed:,} cached clips outside finalized audio/reference pairs")
     for clip in clips:
         uid = clip.stem
@@ -362,7 +287,7 @@ def generate_nbest(config: dict) -> None:
         hypotheses = unique_hypotheses(
             sample["greedy_text"], sample["sampled_texts"], config["num_return_sequences"]
         )
-        if keep_empty or len(hypotheses) >= config["min_hypotheses"]:
+        if len(hypotheses) >= config["min_hypotheses"]:
             results[uid] = {"1best_text": sample["greedy_text"], "nbest": hypotheses}
 
     # Longest-clip-wins is how the decode budget is set, so group similar
@@ -379,18 +304,13 @@ def generate_nbest(config: dict) -> None:
     import librosa
     import torch
 
-    if pasketti:
-        from pasketti import load_decoder
+    processor, model, device, dtype = load_model(
+        config["asr_model_id"], config.get("asr_model_revision")
+    )
+    torch.manual_seed(config["seed"])
 
-        decode = load_decoder(config)
-    else:
-        processor, model, device, dtype = load_model(
-            config["asr_model_id"], config.get("asr_model_revision")
-        )
-        torch.manual_seed(config["seed"])
-
-        def decode(audio, ids):
-            return transcribe_batch(audio, processor, model, device, dtype, config, ids)
+    def decode(audio, ids):
+        return transcribe_batch(audio, processor, model, device, dtype, config, ids)
 
     started = time.perf_counter()
     done = 0
@@ -410,8 +330,6 @@ def generate_nbest(config: dict) -> None:
                 "greedy_text": entry["1best_text"],
                 "sampled_texts": entry.pop("sampled_texts"),
             }
-            if pasketti:
-                samples[utterance_id]["audio"] = audio_stamps[utterance_id]
             results[utterance_id] = entry
             done += 1
 
@@ -476,10 +394,6 @@ def generate_nbest(config: dict) -> None:
 
     flush()
     save()
-    if pasketti and eligible - results.keys():
-        raise RuntimeError(f"Pasketti hypotheses missing for {len(eligible - results.keys()):,} clips")
-    if failed and config.get("require_decode_success"):
-        raise RuntimeError(f"Whisper decoding failed for {failed:,} clips")
 
     elapsed = time.perf_counter() - started
     print(f"Transcribed:        {done:,}")
@@ -495,13 +409,4 @@ def main(config: dict | None = None) -> None:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pasketti-manifest", type=Path)
-    parser.add_argument("--config", type=Path)
-    args = parser.parse_args()
-    config = load_config(args.config)
-    if args.pasketti_manifest:
-        config = pasketti_config(config)
-        with args.pasketti_manifest.open(encoding="utf-8", newline="") as handle:
-            config["decode_ids"] = [row["id"] for row in csv.DictReader(handle)]
-    main(config)
+    main()

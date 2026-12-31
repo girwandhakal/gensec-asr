@@ -36,6 +36,7 @@ def stratified_permutation(frame, adjusted, iterations, seed):
     result = {"iterations": iterations, "seed": seed, "extreme": extreme, "invalid": invalid}
     if invalid:
         return dict(**result, status="unavailable", reason="Undefined permuted statistic", p=None)
+    # Phipson-Smyth (+1) correction avoids zero p-values in Monte Carlo permutation tests.
     return dict(**result, status="ok", p=(extreme + 1) / (iterations + 1))
 
 

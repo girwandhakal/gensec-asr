@@ -83,33 +83,29 @@ def extract_utterance_errors(
             bucket = length_bucket(len(ref_toks))
             total_ref_words += len(ref_toks)
 
-            # align() walks backwards, so track cursors in reverse then flip.
             events: list[ErrorEvent] = []
-            i, j = len(ref_toks), len(hyp_toks)
-            for op, _ in align(ref_toks, hyp_toks):
-                if op in ("M", "S"):
-                    if op == "S":
-                        rt, rpos, rcls = ref_tagged[i - 1]
-                        ht, hpos, hcls = hyp_tagged[j - 1]
-                        events.append(
-                            ErrorEvent(
-                                system=system,
-                                uid=uid,
-                                corpus=corpus,
-                                group=group,
-                                length_bucket=bucket,
-                                error_type="S",
-                                ref_token=rt,
-                                hyp_token=ht,
-                                ref_pos=rpos,
-                                hyp_pos=hpos,
-                                ref_class=rcls,
-                                hyp_class=hcls,
-                            )
+            for op, ref_idx, hyp_idx in align(ref_toks, hyp_toks):
+                if op == "S":
+                    rt, rpos, rcls = ref_tagged[ref_idx]
+                    ht, hpos, hcls = hyp_tagged[hyp_idx]
+                    events.append(
+                        ErrorEvent(
+                            system=system,
+                            uid=uid,
+                            corpus=corpus,
+                            group=group,
+                            length_bucket=bucket,
+                            error_type="S",
+                            ref_token=rt,
+                            hyp_token=ht,
+                            ref_pos=rpos,
+                            hyp_pos=hpos,
+                            ref_class=rcls,
+                            hyp_class=hcls,
                         )
-                    i, j = i - 1, j - 1
+                    )
                 elif op == "D":
-                    rt, rpos, rcls = ref_tagged[i - 1]
+                    rt, rpos, rcls = ref_tagged[ref_idx]
                     events.append(
                         ErrorEvent(
                             system=system,
@@ -126,9 +122,8 @@ def extract_utterance_errors(
                             hyp_class="",
                         )
                     )
-                    i -= 1
-                else:
-                    ht, hpos, hcls = hyp_tagged[j - 1]
+                elif op == "I":
+                    ht, hpos, hcls = hyp_tagged[hyp_idx]
                     events.append(
                         ErrorEvent(
                             system=system,
@@ -145,7 +140,6 @@ def extract_utterance_errors(
                             hyp_class=hcls,
                         )
                     )
-                    j -= 1
             events.reverse()
             records.append(
                 UtteranceRecord(

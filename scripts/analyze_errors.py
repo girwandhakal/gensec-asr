@@ -28,19 +28,13 @@ def tally(pairs) -> tuple[Counter, Counter, Counter]:
         reference = reference_text.split()
         hypothesis = normalize_prediction_for_scoring(hypothesis_text).split()
 
-        # align() walks backwards, so track both cursors to recover the words.
-        i, j = len(reference), len(hypothesis)
-        for operation, _ in align(reference, hypothesis):
-            if operation in ("M", "S"):
-                if operation == "S":
-                    substitutions[(reference[i - 1], hypothesis[j - 1])] += 1
-                i, j = i - 1, j - 1
+        for operation, ref_idx, hyp_idx in align(reference, hypothesis):
+            if operation == "S":
+                substitutions[(reference[ref_idx], hypothesis[hyp_idx])] += 1
             elif operation == "D":
-                deletions[reference[i - 1]] += 1
-                i -= 1
-            else:
-                insertions[hypothesis[j - 1]] += 1
-                j -= 1
+                deletions[reference[ref_idx]] += 1
+            elif operation == "I":
+                insertions[hypothesis[hyp_idx]] += 1
 
     return substitutions, deletions, insertions
 

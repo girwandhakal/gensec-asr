@@ -1,5 +1,7 @@
 """Render manuscript Figure 3 as a 400-dpi PNG."""
 
+from .style import save_figure
+
 
 def render(config: dict) -> None:
     from matplotlib import pyplot as plt
@@ -91,9 +93,4 @@ def render(config: dict) -> None:
     label(54, 12.45, "i see a boy", align="left")
 
     output = config["figure_dir"] / "figure_3_whisper_decoding.png"
-    output.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        figure.savefig(output, dpi=400)
-    finally:
-        plt.close(figure)
-    print(f"Wrote {output}")
+    save_figure(figure, output, dpi=400)

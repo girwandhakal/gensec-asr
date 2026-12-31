@@ -25,12 +25,6 @@ top_k: 50
 
 asr_batch_size: 4  # Match the saved Whisper decode cache
 
-pasketti:
-  model_id: drivendata/pasketti-word
-  revision: "7756647"
-  max_tokens: 256
-  batch_size: 32
-
 # Duration-based decoding limits
 asr_tokens_per_second: 8
 asr_token_margin: 16  # Token floor and headroom

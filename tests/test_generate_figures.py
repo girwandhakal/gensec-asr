@@ -72,8 +72,9 @@ class FigureTests(unittest.TestCase):
             errors.assert_called_once()
             corpus.assert_called_once()
             histogram.assert_not_called()
-            self.assertFalse(stale_histogram.exists())
-            self.assertFalse(stale_counts.exists())
+            # Existing publication artifacts are preserved when raw samples are incomplete.
+            self.assertTrue(stale_histogram.exists())
+            self.assertTrue(stale_counts.exists())
             status = json.loads((figure_dir / "unique_hypotheses_status.json").read_text(encoding="utf-8"))
             self.assertFalse(status["available"])
             self.assertEqual(status["missing_raw_sample_pools"], 1)

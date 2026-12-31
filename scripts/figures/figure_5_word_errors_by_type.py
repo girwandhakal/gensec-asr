@@ -2,19 +2,16 @@
 
 from pathlib import Path
 
-from config import GENSEC_SYSTEM
+from config import BASELINE_SYSTEM, GENSEC_SYSTEM, RECOGNIZER_LABEL
 
-from .style import PLOT_STYLE
+from .style import PLOT_STYLE, save_figure
 
 
-def error_type_rows(
-    metrics: dict, model_label: str = "Whisper + LLM", *,
-    baseline_key="whisper_1best", baseline_label="Whisper",
-) -> list[dict]:
+def error_type_rows(metrics: dict, model_label: str = "Whisper + LLM") -> list[dict]:
     """Check the stacked counts against the totals reported by evaluation."""
     rows = []
     for name, label in (
-        (baseline_key, baseline_label), (GENSEC_SYSTEM, model_label)
+        (BASELINE_SYSTEM, RECOGNIZER_LABEL), (GENSEC_SYSTEM, model_label)
     ):
         result = metrics[name]
         counts = [result[key] for key in ("substitutions", "deletions", "insertions")]
@@ -25,7 +22,7 @@ def error_type_rows(
 
         rows.append({"label": label, "counts": counts, "total": result["total_errors"]})
 
-    baseline, corrected = metrics[baseline_key], metrics[GENSEC_SYSTEM]
+    baseline, corrected = metrics[BASELINE_SYSTEM], metrics[GENSEC_SYSTEM]
     if (baseline["utterances"], baseline["reference_words"]) != (
         corrected["utterances"], corrected["reference_words"]
     ):
@@ -87,14 +84,9 @@ def save_error_type_figure(rows: list[dict], output_path: Path) -> None:
             ncol=3, fontsize=10, handlelength=1, handletextpad=0.5, columnspacing=1.2,
         )
 
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            figure.savefig(output_path, dpi=600, facecolor="white")
-        finally:
-            plt.close(figure)
+        save_figure(figure, output_path, dpi=600, facecolor="white")
 
 
 def render(config: dict, rows: list[dict]) -> None:
     output_path = config["figure_dir"] / "figure_5_word_errors_by_type.png"
     save_error_type_figure(rows, output_path)
-    print(f"Wrote {output_path}")

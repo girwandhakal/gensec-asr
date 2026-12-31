@@ -1,8 +1,6 @@
 """Unfiltered Stage 5 counts and reproducible Stage 6 populations."""
 
-import hashlib
 import json
-from pathlib import Path
 
 import pandas as pd
 
@@ -16,31 +14,8 @@ COUNTS = ["n_utterances", "ref_words"] + [
 CHILD_COLUMNS = IDENTITY + COUNTS[:2] + ["whisper_wer", "gensec_wer", "improvement"]
 
 
-def digest(path):
-    if not path.is_file():
-        raise ValueError(f"Missing {path}. Restore the scoring inputs and rerun Stage 5.")
-    with path.open("rb") as stream:
-        h = hashlib.sha256()
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            h.update(block)
-    return h.hexdigest()
-
-
-def provenance(config, predictions):
-    scripts = Path(__file__).resolve().parents[1]
-    inputs = {
-        "predictions": predictions,
-        "metadata": config["metadata_path"],
-        "candidates": config["nbest_path"],
-    }
-    for name in (
-        "evaluate.py",
-        "text.py",
-        "reference_io.py",
-        "statistical_analysis/child_metrics.py",
-        "statistical_analysis/bootstrap.py",
-    ):
-        inputs[name] = scripts / name
+def scoring_metadata(config):
+    """Record run settings for Stage 6 reporting without cache-hash enforcement."""
     settings = config["analysis"]
     return {
         "version": VERSION,
@@ -48,7 +23,6 @@ def provenance(config, predictions):
         "seed": config["seed"],
         "iterations": settings["bootstrap_iterations"],
         "alpha": settings["alpha"],
-        "fingerprints": {key: digest(path) for key, path in inputs.items()},
     }
 
 
@@ -66,7 +40,7 @@ def aggregate_child_errors(baseline, corrected, metadata):
         if not valid or row["group"] not in ("LT", "TD") or not base.words:
             raise ValueError(f"Invalid reference or child metadata for {uid}")
         row.update(n_utterances=1, ref_words=base.words)
-        for name, item in zip(SYSTEMS, (base, system)):
+        for name, item in zip(SYSTEMS, (base, system), strict=True):
             row.update({f"{name}_{k}": v for k, v in zip(ERRORS, item.errors)})
             row[f"{name}_errors"] = sum(item.errors)
         rows.append(row)
@@ -105,17 +79,14 @@ def validate_child_metrics(frame):
             raise ValueError(f"Inconsistent {system} error counts")
 
 
-def load_totals(config, predictions):
+def load_totals(config):
+    """Load Stage 5 child totals and metrics JSON."""
     root = config["results_dir"]
     path = root / "analysis/child_error_totals.csv"
-    message = "Missing or stale child totals. Rerun Stage 5 (scripts/evaluate.py)."
-    if not path.exists() or not (root / "metrics.json").exists():
-        raise ValueError(message)
-    metrics = json.loads((root / "metrics.json").read_text(encoding="utf-8"))
-    if metrics.get("totals_sha256") != digest(path) or metrics.get("scoring") != provenance(
-        config, predictions
-    ):
-        raise ValueError(message)
+    metrics_path = root / "metrics.json"
+    if not path.exists() or not metrics_path.exists():
+        raise ValueError("Missing Stage 5 outputs. Run scripts/evaluate.py first.")
+    metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
     frame = pd.read_csv(path, dtype={key: str for key in IDENTITY}, keep_default_na=False)
     validate_child_metrics(frame)
     return calculate_child_metrics(frame), metrics

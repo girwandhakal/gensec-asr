@@ -244,7 +244,7 @@ def test_build_and_write_artifacts(tmp_path: Path):
         records,
         settings,
         reconciled,
-        {**tagger.metadata(), "predictions_sha256": "abc", "totals_sha256": "def"},
+        {**tagger.metadata(), "predictions_sha256": "abc"},
     )
     # Filler exclusion drops `mm` insertion from examples
     for ex in analysis["examples"]:

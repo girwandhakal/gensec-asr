@@ -3,19 +3,19 @@
 import math
 from pathlib import Path
 
-from config import GENSEC_SYSTEM, recognizer_label
+from config import BASELINE_SYSTEM, GENSEC_SYSTEM, RECOGNIZER_LABEL
 
-from .style import PLOT_STYLE
+from .style import PLOT_STYLE, save_figure
 
 
-def figure_rows(metrics: dict, baseline_key="whisper_1best") -> list[dict]:
+def figure_rows(metrics: dict) -> list[dict]:
     """Validate the two systems before putting them on the same plot."""
     if "by_reference_length" not in metrics:
         raise ValueError("Reference-length metrics are missing; rerun scripts/evaluate.py first.")
 
     rows = []
     for bucket in metrics["by_reference_length"]:
-        baseline = bucket["systems"][baseline_key]
+        baseline = bucket["systems"][BASELINE_SYSTEM]
         corrected = bucket["systems"][GENSEC_SYSTEM]
         if (baseline["utterances"], baseline["reference_words"]) != (
             corrected["utterances"], corrected["reference_words"]
@@ -39,7 +39,7 @@ def figure_rows(metrics: dict, baseline_key="whisper_1best") -> list[dict]:
     if not rows:
         raise ValueError("No evaluated utterances are available for the figure.")
 
-    for name in (baseline_key, GENSEC_SYSTEM):
+    for name in (BASELINE_SYSTEM, GENSEC_SYSTEM):
         if sum(row["utterances"] for row in rows) != metrics[name]["utterances"]:
             raise ValueError(f"Reference-length counts do not cover all {name} utterances")
 
@@ -98,14 +98,9 @@ def save_reference_length_figure(rows: list[dict], output_path: Path, model_labe
             ncol=2, fontsize=10.5, handletextpad=0.4, columnspacing=1.3,
         )
 
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            figure.savefig(output_path, dpi=600, facecolor="white")
-        finally:
-            plt.close(figure)
+        save_figure(figure, output_path, dpi=600, facecolor="white")
 
 
 def render(config: dict, rows: list[dict], model_label: str) -> None:
     output_path = config["figure_dir"] / "figure_6_wer_by_reference_length.png"
-    save_reference_length_figure(rows, output_path, model_label, recognizer_label(config))
-    print(f"Wrote {output_path}")
+    save_reference_length_figure(rows, output_path, model_label, RECOGNIZER_LABEL)

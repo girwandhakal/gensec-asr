@@ -1,7 +1,5 @@
 """Build and save the three child-disjoint correction partitions."""
 
-import hashlib
-import json
 import random
 from pathlib import Path
 from typing import NamedTuple
@@ -16,6 +14,13 @@ class ChildSplits(NamedTuple):
 
 
 def _hold_out(examples, metadata, seed, fraction, *, by_corpus=False):
+    """Hold out whole children per stratum while keeping deterministic ordering.
+
+    When `by_corpus=True`, validation targets a fraction of children per
+    (group, corpus) stratum (leaving at least one child for training).
+    Otherwise, test greedily takes whole children until closest to `fraction`
+    of utterances per developmental group.
+    """
     strata = {}
     for position, uid in enumerate(examples["id"]):
         row = metadata[uid]
@@ -33,6 +38,8 @@ def _hold_out(examples, metadata, seed, fraction, *, by_corpus=False):
         if by_corpus:
             # Validation targets a fraction of children in each stratum.
             count = min(len(order) - 1, max(1, round(len(order) * fraction)))
+            if count == 0:
+                print(f"  WARNING: {stratum} has only 1 child; 0 held out for validation")
             selected = order[:count]
         else:
             # Test targets a fraction of utterances, taking whole children.
@@ -84,9 +91,3 @@ def write_splits(splits: ChildSplits, directory: Path) -> None:
     directory.mkdir(parents=True, exist_ok=True)
     for name, frame in zip(("train", "validation", "test"), splits, strict=True):
         frame.to_csv(directory / f"{name}_split.csv", index=False)
-
-
-def split_fingerprint(frame: pd.DataFrame) -> str:
-    """Hash utterance IDs in partition order, which affects batching."""
-    ids = json.dumps(frame["id"].tolist(), separators=(",", ":"))
-    return hashlib.sha256(ids.encode("utf-8")).hexdigest()

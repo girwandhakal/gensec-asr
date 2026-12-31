@@ -91,18 +91,6 @@ sbatch bash_scripts/train.sh
 
 Resubmitting after a walltime limit or crash safely resumes from signed Whisper caches and compatible FLAN-T5 epoch checkpoints.
 
-**Optional — Compare Whisper Medium vs. Pasketti Word (`drivendata/pasketti-word`):**
-```bash
-# Startup container & GPU check (requires Apptainer/Singularity with --fakeroot)
-sbatch --time=00:30:00 --output='startup-%j.log' --error='startup-%j.log' \
-  bash_scripts/train.sh both --check
-
-# Full comparison (writes evaluation_results/comparison.csv)
-sbatch bash_scripts/train.sh both
-```
-
-> **Note:** Pasketti's published training corpora include some evaluation corpora (e.g., ENNI, Ellis Weismer). Verify speaker/recording overlap before interpreting comparisons as zero-shot generalization.
-
 ### 5. Run individual stages locally
 After generating or restoring cached artifacts in `data/`, you can replay individual stages against `configs/baseline.yaml`:
 
@@ -136,7 +124,7 @@ python scripts/analyze_errors.py --linguistic
 ```text
 bash_scripts/train.sh     Single Slurm entry point
 configs/baseline.yaml     All paths, models, and hyperparameters
-envs/                     Conda spec, pinned requirements, Pasketti container def
+envs/                     Conda spec and pinned requirements
 scripts/                  Pipeline stages, figures/, statistical_analysis/, error_analysis/
 tests/                    Unit and regression tests
 figure/                   Publication figures committed to Git

@@ -1,13 +1,12 @@
 """Stage 6. Analyze the complete Stage 5 handoff without rerunning inference."""
 
-import hashlib
 import json
 import sys
 from importlib.metadata import version
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import GENSEC_SYSTEM, baseline_system, load_config, predictions_path, recognizer_label
+from config import BASELINE_SYSTEM, GENSEC_SYSTEM, load_config, predictions_path
 from error_analysis import (
     SpacyPOSTagger,
     build_analysis,
@@ -15,6 +14,7 @@ from error_analysis import (
     verify_reconciliation,
     write_error_analysis,
 )
+from io_utils import sha256_file
 from reference_io import read_prediction_rows
 from statistical_analysis import (
     child_metrics,
@@ -46,12 +46,9 @@ def analyze(frame, metrics, config):
     provenance = dict(
         **metrics["scoring"],
         settings=settings,
-        totals_sha256=metrics["totals_sha256"],
         bootstrap_method=metrics["bootstrap_method"],
         packages={k: version(k) for k in ("numpy", "scipy", "statsmodels", "pandas")},
     )
-    if "pasketti_revision" in config:
-        provenance["recognizer"] = recognizer_label(config)
     results = {
         "provenance": provenance,
         "populations": populations,
@@ -86,7 +83,7 @@ def run_linguistic_error_analysis(
     rows = read_prediction_rows(predictions)
     metadata = json.loads(config["metadata_path"].read_text(encoding="utf-8"))
     systems = {
-        baseline_system(config): "one_best",
+        BASELINE_SYSTEM: "one_best",
         GENSEC_SYSTEM: "prediction",
     }
     tagger = tagger or SpacyPOSTagger(
@@ -97,8 +94,7 @@ def run_linguistic_error_analysis(
     reconciliation = verify_reconciliation(records, metrics)
     provenance = {
         **tagger.metadata(),
-        "predictions_sha256": hashlib.sha256(predictions.read_bytes()).hexdigest(),
-        "totals_sha256": metrics["totals_sha256"],
+        "predictions_sha256": sha256_file(predictions),
         "settings": dict(settings),
     }
     analysis = build_analysis(records, settings, reconciliation, provenance)
@@ -108,7 +104,7 @@ def run_linguistic_error_analysis(
 def main(config=None):
     config = config or load_config()
     predictions = predictions_path(config)
-    frame, metrics = child_metrics.load_totals(config, predictions)
+    frame, metrics = child_metrics.load_totals(config)
     eligible, results = analyze(frame, metrics, config)
     output = config["results_dir"] / "analysis"
     text = report.write_analysis_metrics(output, eligible, results)

@@ -27,6 +27,11 @@ def pooled_draws(frame, indices):
 
 
 def bootstrap_pooled_wer(frame, settings, seed):
+    """Run paired child-cluster bootstrap intervals using independent RNG streams.
+
+    Stream indices (0=overall, 1=LT, 2=TD) keep group draws reproducible and
+    invariant to input row order after sorting by `child_id`.
+    """
     frame = frame.sort_values("child_id")
     alpha = settings["alpha"]
     result, draws = {}, {}
