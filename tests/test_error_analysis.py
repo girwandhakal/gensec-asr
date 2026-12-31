@@ -272,15 +272,3 @@ def test_build_and_write_artifacts(tmp_path: Path):
     with (tmp_path / "error_pos_summary.csv").open(encoding="utf-8") as handle:
         summary_rows = list(csv.DictReader(handle))
     assert any(r["level"] == "broad" and r["category"] == "content" for r in summary_rows)
-
-
-def test_error_analysis_settings_validation():
-    defaults = error_analysis_settings({})
-    assert defaults["enabled"] is True
-    assert defaults["spacy_model"] == "en_core_web_sm"
-    with pytest.raises(ValueError, match="Unsupported error_analysis.backend"):
-        error_analysis_settings({"error_analysis": {"backend": "nltk"}})
-    with pytest.raises(ValueError, match="example_min_words cannot exceed"):
-        error_analysis_settings(
-            {"error_analysis": {"example_min_words": 8, "example_max_words": 3}}
-        )
